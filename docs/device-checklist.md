@@ -83,3 +83,7 @@
 - [ ] Importing the same zip twice creates no duplicates.
 - [ ] Importing a non-backup zip shows a readable "Not a valid backup" message and changes nothing.
 - [ ] Export and import work in airplane mode.
+
+## Task 12: Starter recipes
+- [ ] Starter images (optional, not yet generated): generate with nano-banana from `assets/starter/prompts.json` into `assets/starter/img/<cardId>.jpg` (720x1280 JPEG), then run `npm run gen:starter-images`. Until then starter cards seed with no screenshot (text placeholder).
+- [ ] Fresh install shows 10 starter recipes; opening a starter card shows its steps and "No screenshot saved" placeholder.

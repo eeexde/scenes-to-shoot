@@ -1,0 +1,843 @@
+{
+  "cards": [
+    {
+      "id": "starter-card-wide-establishing",
+      "title": "Wide establishing",
+      "description": "Open with the whole place in one frame so viewers know where you are. Hold it steady and let the scene breathe.",
+      "steps": [
+        "Stand back far enough to fit the whole scene.",
+        "Switch to the 0.6x lens.",
+        "Hold the phone vertical at chest height.",
+        "Tap the horizon area to lock focus and exposure.",
+        "Tap record, keep still, and count to three."
+      ],
+      "lens": "ultrawide",
+      "angle": "Chest height, level horizon",
+      "move": "Static hold",
+      "light": "any",
+      "lengthSec": 3,
+      "tags": [
+        "establishing",
+        "wide"
+      ]
+    },
+    {
+      "id": "starter-card-walking-pov",
+      "title": "Walking POV",
+      "description": "Film the path ahead as you walk, like the viewer is taking the steps. Smooth steps make it feel calm.",
+      "steps": [
+        "Hold the phone at chest height with both hands.",
+        "Pick a spot on the path ahead to look at.",
+        "Bend your knees slightly and walk heel to toe.",
+        "Tuck your elbows against your body.",
+        "Start recording after your first two steps."
+      ],
+      "lens": "main",
+      "angle": "Chest height, pointing ahead",
+      "move": "Walk forward",
+      "light": "any",
+      "lengthSec": 3,
+      "tags": [
+        "pov",
+        "walking"
+      ]
+    },
+    {
+      "id": "starter-card-detail-closeup",
+      "title": "Detail close-up",
+      "description": "Fill the frame with one small interesting thing, like a texture, a leaf or a carved sign. It gives the reel rhythm between wide shots.",
+      "steps": [
+        "Find one small detail that stands out.",
+        "Move in until it fills most of the frame.",
+        "Tap it to lock focus.",
+        "Rest your elbows on your body or a surface.",
+        "Record and hold still for two seconds."
+      ],
+      "lens": "main",
+      "angle": "Close, slightly above or level",
+      "move": "Static hold",
+      "light": "any",
+      "lengthSec": 2,
+      "tags": [
+        "detail",
+        "closeup"
+      ]
+    },
+    {
+      "id": "starter-card-tele-compression",
+      "title": "Telephoto compression",
+      "description": "Zoom in on a faraway subject so layers stack up and look close together. Great for mountains, boats and rooftops.",
+      "steps": [
+        "Switch to the 3x lens.",
+        "Pick a distant subject with layers behind it.",
+        "Brace the phone against a wall, rail or both elbows.",
+        "Tap the subject to lock focus.",
+        "Record and hold steady for three seconds."
+      ],
+      "lens": "tele",
+      "angle": "Eye level, aimed at the distance",
+      "move": "Static hold",
+      "light": "any",
+      "lengthSec": 2.5,
+      "tags": [
+        "tele",
+        "compression"
+      ]
+    },
+    {
+      "id": "starter-card-slow-pan",
+      "title": "Slow pan",
+      "description": "Sweep the camera sideways across the view to reveal the whole scene. The slower the better.",
+      "steps": [
+        "Face the left edge of the view.",
+        "Plant your feet and twist only your upper body.",
+        "Start recording before you start moving.",
+        "Rotate slowly to the right over three seconds.",
+        "Stop and hold for a beat, then end the clip."
+      ],
+      "lens": "main",
+      "angle": "Chest height, level",
+      "move": "Pan left to right",
+      "light": "any",
+      "lengthSec": 3,
+      "tags": [
+        "pan",
+        "reveal"
+      ]
+    },
+    {
+      "id": "starter-card-low-angle-ground",
+      "title": "Low angle near the ground",
+      "description": "Put the phone close to the ground so the foreground looks big and dramatic.",
+      "steps": [
+        "Crouch down and hold the phone near ground level.",
+        "Switch to the 0.6x lens.",
+        "Point it slightly up toward the subject.",
+        "Keep a nearby object in the bottom of the frame.",
+        "Record and hold still for two seconds."
+      ],
+      "lens": "ultrawide",
+      "angle": "Ground level, tilted up slightly",
+      "move": "Static hold",
+      "light": "any",
+      "lengthSec": 2,
+      "tags": [
+        "low-angle",
+        "wide"
+      ]
+    },
+    {
+      "id": "starter-card-hands-in-frame",
+      "title": "Hands in frame",
+      "description": "Show your own hands touching or holding something. It adds a human touch with no face needed.",
+      "steps": [
+        "Decide what your hands will do, like touch, hold or point.",
+        "Hold the phone in one hand and keep the other free.",
+        "Frame so your hands sit in the lower middle of the shot.",
+        "Record and do the action slowly.",
+        "Finish the motion and pause for a moment."
+      ],
+      "lens": "main",
+      "angle": "Chest height, slightly down",
+      "move": "Static with hand action",
+      "light": "any",
+      "lengthSec": 2,
+      "tags": [
+        "hands",
+        "pov"
+      ]
+    },
+    {
+      "id": "starter-card-sun-flare",
+      "title": "Sun flare silhouette",
+      "description": "Shoot toward the low sun so the subject turns into a dark shape with a glowing edge.",
+      "steps": [
+        "Wait for golden hour, shortly after sunrise or before sunset.",
+        "Point toward the sun with a subject between you and it.",
+        "Tap the bright sky to expose for the light.",
+        "Let part of the sun peek behind the subject.",
+        "Record and hold steady for three seconds."
+      ],
+      "lens": "main",
+      "angle": "Level, toward the sun",
+      "move": "Static hold",
+      "light": "golden",
+      "lengthSec": 3,
+      "tags": [
+        "golden",
+        "silhouette"
+      ]
+    },
+    {
+      "id": "starter-card-water-motion",
+      "title": "Water in motion",
+      "description": "Close on moving water to show its energy. Waves, streams and splashes all work.",
+      "steps": [
+        "Switch to the 3x lens and step back from the water.",
+        "Frame a small patch where the water flows.",
+        "Tap to lock focus on the surface.",
+        "Brace your elbows and stay dry.",
+        "Record for two seconds while the water moves."
+      ],
+      "lens": "tele",
+      "angle": "Slightly above the water",
+      "move": "Static hold",
+      "light": "any",
+      "lengthSec": 2,
+      "tags": [
+        "water",
+        "motion",
+        "detail"
+      ]
+    },
+    {
+      "id": "starter-card-looking-up-tilt",
+      "title": "Tilt up",
+      "description": "Start low and tilt the phone upward to reveal something tall like trees, a cliff or a building.",
+      "steps": [
+        "Stand close to the base of the subject.",
+        "Switch to the 0.6x lens.",
+        "Point the phone at the bottom and start recording.",
+        "Tilt up slowly over three seconds.",
+        "End on the top or the sky and hold a moment."
+      ],
+      "lens": "ultrawide",
+      "angle": "Starts low, ends high",
+      "move": "Tilt up",
+      "light": "any",
+      "lengthSec": 3,
+      "tags": [
+        "tilt",
+        "reveal"
+      ]
+    },
+    {
+      "id": "starter-card-walk-away",
+      "title": "Walking away from camera",
+      "description": "Film someone walking away in the distance, so the viewer follows them in. Use a friend, or just follow your own travel buddy.",
+      "steps": [
+        "Ask your subject to walk away at a relaxed pace.",
+        "Stay behind them at chest height.",
+        "Keep them in the middle third of the frame.",
+        "Walk smoothly behind them for three seconds.",
+        "Do not film faces, keep it from behind."
+      ],
+      "lens": "main",
+      "angle": "Chest height, from behind",
+      "move": "Follow",
+      "light": "any",
+      "lengthSec": 3,
+      "tags": [
+        "walking",
+        "follow"
+      ]
+    },
+    {
+      "id": "starter-card-leading-lines",
+      "title": "Leading lines",
+      "description": "Use a road, rail, river or fence that points into the distance so the eye follows it into the shot.",
+      "steps": [
+        "Look for a path, road or railing leading away.",
+        "Switch to the 0.6x lens.",
+        "Stand so the line starts at the bottom center.",
+        "Keep the phone level and steady.",
+        "Record and hold for three seconds."
+      ],
+      "lens": "ultrawide",
+      "angle": "Chest height, centered",
+      "move": "Static hold",
+      "light": "any",
+      "lengthSec": 3,
+      "tags": [
+        "lines",
+        "composition"
+      ]
+    },
+    {
+      "id": "starter-card-push-in",
+      "title": "Slow push in",
+      "description": "Move toward the subject so the scene feels like it is pulling the viewer in.",
+      "steps": [
+        "Frame the subject in the middle of the frame.",
+        "Hold the phone with both hands.",
+        "Start recording and step forward slowly.",
+        "Keep the subject centered the whole time.",
+        "Stop when the subject fills about half the frame."
+      ],
+      "lens": "main",
+      "angle": "Eye level, centered",
+      "move": "Move forward",
+      "light": "any",
+      "lengthSec": 3,
+      "tags": [
+        "push-in",
+        "reveal"
+      ]
+    },
+    {
+      "id": "starter-card-food-prep",
+      "title": "Food being made",
+      "description": "Show food being cooked or served. Steam, sizzle and motion make this look appetizing.",
+      "steps": [
+        "Stand where the cooking is visible and safe.",
+        "Frame the food and the hands working on it.",
+        "Tap the food to lock focus.",
+        "Record and wait for steam or a flip.",
+        "Hold two to three seconds and keep clear of the heat."
+      ],
+      "lens": "main",
+      "angle": "Slightly above, 45 degrees",
+      "move": "Static hold",
+      "light": "any",
+      "lengthSec": 2.5,
+      "tags": [
+        "food",
+        "street"
+      ]
+    },
+    {
+      "id": "starter-card-plate-topdown",
+      "title": "Plate from above",
+      "description": "Look straight down at the finished dish. Clean and simple.",
+      "steps": [
+        "Place the plate on a clear surface.",
+        "Stand over it and hold the phone flat above it.",
+        "Fill the frame with the plate and a bit of the table.",
+        "Tap the dish to lock focus.",
+        "Record and hold still for two seconds."
+      ],
+      "lens": "main",
+      "angle": "Straight down",
+      "move": "Static hold",
+      "light": "any",
+      "lengthSec": 2,
+      "tags": [
+        "food",
+        "topdown"
+      ]
+    },
+    {
+      "id": "starter-card-window-view",
+      "title": "Through the window",
+      "description": "Film the world passing by or waiting outside a window. Great for travel moments.",
+      "steps": [
+        "Hold the phone close to the glass to cut reflections.",
+        "Cup your hand around the lens if there is glare.",
+        "Frame the view with the window edge as a border.",
+        "Tap the outside to lock focus.",
+        "Record and hold steady for three seconds."
+      ],
+      "lens": "main",
+      "angle": "Level, through glass",
+      "move": "Static hold",
+      "light": "any",
+      "lengthSec": 3,
+      "tags": [
+        "window",
+        "travel"
+      ]
+    },
+    {
+      "id": "starter-card-reflection",
+      "title": "Reflection",
+      "description": "Shoot a puddle, window or wet street that mirrors the scene. A different view of the same place.",
+      "steps": [
+        "Find a puddle or shiny surface that shows something interesting.",
+        "Switch to the 0.6x lens.",
+        "Crouch and hold the phone near the surface.",
+        "Frame the reflection in the middle of the shot.",
+        "Record for three seconds without splashing."
+      ],
+      "lens": "ultrawide",
+      "angle": "Low, near the surface",
+      "move": "Static hold",
+      "light": "any",
+      "lengthSec": 2.5,
+      "tags": [
+        "reflection",
+        "rain",
+        "detail"
+      ]
+    },
+    {
+      "id": "starter-card-neon-night",
+      "title": "Night lights",
+      "description": "Capture glowing signs and street lights after dark. Let the lights be the subject.",
+      "steps": [
+        "Find a street with colorful lights.",
+        "Turn on night mode in the camera if available.",
+        "Brace the phone against your body.",
+        "Tap a bright sign to lock exposure.",
+        "Record and hold steady for three seconds."
+      ],
+      "lens": "main",
+      "angle": "Eye level",
+      "move": "Static hold",
+      "light": "night",
+      "lengthSec": 2.5,
+      "tags": [
+        "night",
+        "lights"
+      ]
+    },
+    {
+      "id": "starter-card-door-reveal",
+      "title": "Door reveal",
+      "description": "Open a door and step in to show the space, like a first look at the room.",
+      "steps": [
+        "Stand outside the door with the phone at chest height.",
+        "Start recording with the door closed.",
+        "Open the door slowly with your free hand.",
+        "Step in one pace and pause.",
+        "Hold for a moment on the view."
+      ],
+      "lens": "main",
+      "angle": "Chest height, level",
+      "move": "Walk forward",
+      "light": "any",
+      "lengthSec": 3,
+      "tags": [
+        "door",
+        "reveal",
+        "hotel"
+      ]
+    },
+    {
+      "id": "starter-card-pull-back",
+      "title": "Pull-back reveal",
+      "description": "End by moving backward to show where the subject sits in the bigger scene. A good closing shot.",
+      "steps": [
+        "Frame a close subject first.",
+        "Switch to the 0.6x lens.",
+        "Start recording.",
+        "Walk backward slowly for three seconds, watching your footing.",
+        "Stop when the whole scene is in the frame."
+      ],
+      "lens": "ultrawide",
+      "angle": "Chest height, level",
+      "move": "Move backward",
+      "light": "any",
+      "lengthSec": 3,
+      "tags": [
+        "pull-back",
+        "ending"
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "id": "starter-recipe-waterfall",
+      "title": "Waterfall",
+      "slots": [
+        {
+          "id": "starter-recipe-waterfall-s1",
+          "position": 0,
+          "cardId": "starter-card-wide-establishing",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-waterfall-s2",
+          "position": 1,
+          "cardId": "starter-card-water-motion",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-waterfall-s3",
+          "position": 2,
+          "cardId": "starter-card-looking-up-tilt",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-waterfall-s4",
+          "position": 3,
+          "cardId": "starter-card-detail-closeup",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-waterfall-s5",
+          "position": 4,
+          "cardId": "starter-card-tele-compression",
+          "lengthSec": 2.5
+        },
+        {
+          "id": "starter-recipe-waterfall-s6",
+          "position": 5,
+          "cardId": "starter-card-pull-back",
+          "lengthSec": 3
+        }
+      ]
+    },
+    {
+      "id": "starter-recipe-beach",
+      "title": "Beach",
+      "slots": [
+        {
+          "id": "starter-recipe-beach-s1",
+          "position": 0,
+          "cardId": "starter-card-wide-establishing",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-beach-s2",
+          "position": 1,
+          "cardId": "starter-card-low-angle-ground",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-beach-s3",
+          "position": 2,
+          "cardId": "starter-card-water-motion",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-beach-s4",
+          "position": 3,
+          "cardId": "starter-card-walking-pov",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-beach-s5",
+          "position": 4,
+          "cardId": "starter-card-sun-flare",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-beach-s6",
+          "position": 5,
+          "cardId": "starter-card-detail-closeup",
+          "lengthSec": 2
+        }
+      ]
+    },
+    {
+      "id": "starter-recipe-mountain-hike",
+      "title": "Mountain hike",
+      "slots": [
+        {
+          "id": "starter-recipe-mountain-hike-s1",
+          "position": 0,
+          "cardId": "starter-card-walking-pov",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-mountain-hike-s2",
+          "position": 1,
+          "cardId": "starter-card-leading-lines",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-mountain-hike-s3",
+          "position": 2,
+          "cardId": "starter-card-tele-compression",
+          "lengthSec": 2.5
+        },
+        {
+          "id": "starter-recipe-mountain-hike-s4",
+          "position": 3,
+          "cardId": "starter-card-walk-away",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-mountain-hike-s5",
+          "position": 4,
+          "cardId": "starter-card-detail-closeup",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-mountain-hike-s6",
+          "position": 5,
+          "cardId": "starter-card-wide-establishing",
+          "lengthSec": 3
+        }
+      ]
+    },
+    {
+      "id": "starter-recipe-city-walk",
+      "title": "City walk",
+      "slots": [
+        {
+          "id": "starter-recipe-city-walk-s1",
+          "position": 0,
+          "cardId": "starter-card-walking-pov",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-city-walk-s2",
+          "position": 1,
+          "cardId": "starter-card-leading-lines",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-city-walk-s3",
+          "position": 2,
+          "cardId": "starter-card-detail-closeup",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-city-walk-s4",
+          "position": 3,
+          "cardId": "starter-card-slow-pan",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-city-walk-s5",
+          "position": 4,
+          "cardId": "starter-card-reflection",
+          "lengthSec": 2.5
+        },
+        {
+          "id": "starter-recipe-city-walk-s6",
+          "position": 5,
+          "cardId": "starter-card-walk-away",
+          "lengthSec": 3
+        }
+      ]
+    },
+    {
+      "id": "starter-recipe-street-food",
+      "title": "Street food",
+      "slots": [
+        {
+          "id": "starter-recipe-street-food-s1",
+          "position": 0,
+          "cardId": "starter-card-wide-establishing",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-street-food-s2",
+          "position": 1,
+          "cardId": "starter-card-food-prep",
+          "lengthSec": 2.5
+        },
+        {
+          "id": "starter-recipe-street-food-s3",
+          "position": 2,
+          "cardId": "starter-card-detail-closeup",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-street-food-s4",
+          "position": 3,
+          "cardId": "starter-card-hands-in-frame",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-street-food-s5",
+          "position": 4,
+          "cardId": "starter-card-plate-topdown",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-street-food-s6",
+          "position": 5,
+          "cardId": "starter-card-push-in",
+          "lengthSec": 3
+        }
+      ]
+    },
+    {
+      "id": "starter-recipe-road-trip",
+      "title": "Road trip",
+      "slots": [
+        {
+          "id": "starter-recipe-road-trip-s1",
+          "position": 0,
+          "cardId": "starter-card-window-view",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-road-trip-s2",
+          "position": 1,
+          "cardId": "starter-card-hands-in-frame",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-road-trip-s3",
+          "position": 2,
+          "cardId": "starter-card-leading-lines",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-road-trip-s4",
+          "position": 3,
+          "cardId": "starter-card-tele-compression",
+          "lengthSec": 2.5
+        },
+        {
+          "id": "starter-recipe-road-trip-s5",
+          "position": 4,
+          "cardId": "starter-card-sun-flare",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-road-trip-s6",
+          "position": 5,
+          "cardId": "starter-card-pull-back",
+          "lengthSec": 3
+        }
+      ]
+    },
+    {
+      "id": "starter-recipe-sunrise-sunset",
+      "title": "Sunrise or sunset",
+      "slots": [
+        {
+          "id": "starter-recipe-sunrise-sunset-s1",
+          "position": 0,
+          "cardId": "starter-card-wide-establishing",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-sunrise-sunset-s2",
+          "position": 1,
+          "cardId": "starter-card-sun-flare",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-sunrise-sunset-s3",
+          "position": 2,
+          "cardId": "starter-card-slow-pan",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-sunrise-sunset-s4",
+          "position": 3,
+          "cardId": "starter-card-tele-compression",
+          "lengthSec": 2.5
+        },
+        {
+          "id": "starter-recipe-sunrise-sunset-s5",
+          "position": 4,
+          "cardId": "starter-card-walk-away",
+          "lengthSec": 3
+        }
+      ]
+    },
+    {
+      "id": "starter-recipe-forest",
+      "title": "Forest",
+      "slots": [
+        {
+          "id": "starter-recipe-forest-s1",
+          "position": 0,
+          "cardId": "starter-card-looking-up-tilt",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-forest-s2",
+          "position": 1,
+          "cardId": "starter-card-walking-pov",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-forest-s3",
+          "position": 2,
+          "cardId": "starter-card-detail-closeup",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-forest-s4",
+          "position": 3,
+          "cardId": "starter-card-leading-lines",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-forest-s5",
+          "position": 4,
+          "cardId": "starter-card-slow-pan",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-forest-s6",
+          "position": 5,
+          "cardId": "starter-card-low-angle-ground",
+          "lengthSec": 2
+        }
+      ]
+    },
+    {
+      "id": "starter-recipe-rain-day",
+      "title": "Rain day",
+      "slots": [
+        {
+          "id": "starter-recipe-rain-day-s1",
+          "position": 0,
+          "cardId": "starter-card-window-view",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-rain-day-s2",
+          "position": 1,
+          "cardId": "starter-card-water-motion",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-rain-day-s3",
+          "position": 2,
+          "cardId": "starter-card-reflection",
+          "lengthSec": 2.5
+        },
+        {
+          "id": "starter-recipe-rain-day-s4",
+          "position": 3,
+          "cardId": "starter-card-neon-night",
+          "lengthSec": 2.5
+        },
+        {
+          "id": "starter-recipe-rain-day-s5",
+          "position": 4,
+          "cardId": "starter-card-detail-closeup",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-rain-day-s6",
+          "position": 5,
+          "cardId": "starter-card-walk-away",
+          "lengthSec": 3
+        }
+      ]
+    },
+    {
+      "id": "starter-recipe-hotel-tour",
+      "title": "Hotel or room tour",
+      "slots": [
+        {
+          "id": "starter-recipe-hotel-tour-s1",
+          "position": 0,
+          "cardId": "starter-card-door-reveal",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-hotel-tour-s2",
+          "position": 1,
+          "cardId": "starter-card-slow-pan",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-hotel-tour-s3",
+          "position": 2,
+          "cardId": "starter-card-detail-closeup",
+          "lengthSec": 2
+        },
+        {
+          "id": "starter-recipe-hotel-tour-s4",
+          "position": 3,
+          "cardId": "starter-card-window-view",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-hotel-tour-s5",
+          "position": 4,
+          "cardId": "starter-card-push-in",
+          "lengthSec": 3
+        },
+        {
+          "id": "starter-recipe-hotel-tour-s6",
+          "position": 5,
+          "cardId": "starter-card-hands-in-frame",
+          "lengthSec": 2
+        }
+      ]
+    }
+  ]
+}

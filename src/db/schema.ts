@@ -69,4 +69,7 @@ CREATE INDEX idx_slots_recipe ON slots(recipe_id);
 CREATE INDEX idx_clips_slot ON clips(slot_id);
 CREATE INDEX idx_clips_trip ON clips(trip_id);
 `,
+  `
+CREATE TABLE meta (key TEXT PRIMARY KEY NOT NULL, value TEXT);
+`,
 ];

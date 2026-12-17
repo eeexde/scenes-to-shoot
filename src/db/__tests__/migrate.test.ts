@@ -9,7 +9,7 @@ describe('migrate', () => {
       "SELECT name FROM sqlite_master WHERE type = 'table'",
     );
     const names = rows.map((r) => r.name);
-    for (const t of ['cards', 'recipes', 'slots', 'trips', 'trip_recipes', 'clips']) {
+    for (const t of ['cards', 'recipes', 'slots', 'trips', 'trip_recipes', 'clips', 'meta']) {
       expect(names).toContain(t);
     }
   });
@@ -19,7 +19,7 @@ describe('migrate', () => {
     await migrate(db);
     await expect(migrate(db)).resolves.toBeUndefined();
     const v = await db.get<{ user_version: number }>('PRAGMA user_version');
-    expect(v?.user_version).toBe(1);
+    expect(v?.user_version).toBe(2);
   });
 
   it('enforces unique slot position per recipe and cascades deletes', async () => {

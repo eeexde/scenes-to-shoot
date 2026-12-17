@@ -1,0 +1,82 @@
+[
+  {
+    "cardId": "starter-card-wide-establishing",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a wide landscape with a clear horizon, layered hills and sky, framed full and level."
+  },
+  {
+    "cardId": "starter-card-walking-pov",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a first-person view down a winding path with the horizon centered and the path leading into the distance."
+  },
+  {
+    "cardId": "starter-card-detail-closeup",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a close-up of a textured detail, a leaf with dew on a wooden rail, shallow depth of field."
+  },
+  {
+    "cardId": "starter-card-tele-compression",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a distant mountain ridge in stacked layers of blue and green, compressed perspective, hazy air."
+  },
+  {
+    "cardId": "starter-card-slow-pan",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a panoramic scene with a blurred sweep hint on the edges, camera panning across a valley."
+  },
+  {
+    "cardId": "starter-card-low-angle-ground",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a ground-level view with pebbles in the foreground and a distant scene beyond, strong perspective."
+  },
+  {
+    "cardId": "starter-card-hands-in-frame",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a first-person view of one hand reaching toward a subject, hand softly cropped, no face."
+  },
+  {
+    "cardId": "starter-card-sun-flare",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a dark silhouette of a tree or rock against a glowing low sun with a soft flare, golden warm tones."
+  },
+  {
+    "cardId": "starter-card-water-motion",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a tight view of flowing water with white foam streaks and ripples over dark rocks."
+  },
+  {
+    "cardId": "starter-card-looking-up-tilt",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a looking-up view of tall trees or a cliff converging toward a bright sky."
+  },
+  {
+    "cardId": "starter-card-walk-away",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a small figure seen from behind walking along a path into the scene, no face visible."
+  },
+  {
+    "cardId": "starter-card-leading-lines",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a long road or railing converging to a vanishing point in the center of a vertical frame."
+  },
+  {
+    "cardId": "starter-card-push-in",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a centered subject at the end of a short space, framed to suggest moving closer."
+  },
+  {
+    "cardId": "starter-card-food-prep",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a pan or grill with food cooking and rising steam, seen from a 45 degree angle, warm light."
+  },
+  {
+    "cardId": "starter-card-plate-topdown",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a top-down view of a plate of food on a table with a drink beside it, tidy composition."
+  },
+  {
+    "cardId": "starter-card-window-view",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a view out of a window frame onto a scenic landscape with slight reflections on the glass."
+  },
+  {
+    "cardId": "starter-card-reflection",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a puddle on a wet street reflecting buildings and lights, low viewpoint."
+  },
+  {
+    "cardId": "starter-card-neon-night",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a night street with glowing neon signs and bokeh lights, deep blue sky."
+  },
+  {
+    "cardId": "starter-card-door-reveal",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a half-open door leading into a bright room with a bed and a window beyond."
+  },
+  {
+    "cardId": "starter-card-pull-back",
+    "prompt": "Vertical 9:16 clean flat illustration, soft muted travel palette, no text, no logos, no people's faces in close-up. Scene as seen through a phone camera: a scene that widens from a small subject in the foreground to a big landscape behind it."
+  }
+]
