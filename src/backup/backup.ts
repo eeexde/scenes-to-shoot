@@ -170,7 +170,7 @@ function parseRecipe(v: unknown): VideoRecipe {
     }
     return { id: s.id, recipeId: id, position: s.position as number, cardId: s.cardId, lengthSec: s.lengthSec };
   });
-  return { id, title: v.title, templateLink: v.templateLink ?? undefined, slots };
+  return { id, title: v.title, templateLink: (v.templateLink as string | null | undefined) ?? undefined, slots };
 }
 
 function parseTrip(v: unknown): Trip {
