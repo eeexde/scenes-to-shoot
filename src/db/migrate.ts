@@ -13,7 +13,11 @@ export async function migrate(db: Db): Promise<void> {
       await db.run(`PRAGMA user_version = ${v + 1}`);
       await db.run('COMMIT');
     } catch (e) {
-      await db.run('ROLLBACK');
+      try {
+        await db.run('ROLLBACK');
+      } catch {
+        // ignore: surface the original error
+      }
       throw e;
     }
   }

@@ -26,6 +26,11 @@ export async function openDb(): Promise<Db> {
       return (await raw.getFirstAsync<T>(sql, params as SQLite.SQLiteBindValue[])) ?? undefined;
     },
   };
-  await migrate(db);
+  try {
+    await migrate(db);
+  } catch (e) {
+    await raw.closeAsync();
+    throw e;
+  }
   return db;
 }
