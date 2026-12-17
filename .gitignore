@@ -1,0 +1,20 @@
+# local Claude settings
+.claude/settings.local.json
+
+# secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+supabase/.temp/
+supabase/.env
+
+# deps / build
+node_modules/
+.expo/
+dist/
+android/build/
+android/app/build/
+*.apk
+*.aab
