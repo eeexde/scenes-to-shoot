@@ -8,7 +8,7 @@ import { keepClip, type ClipDeps } from '../clips';
 
 let db: Db;
 let n: number;
-let deps: ClipDeps & { moves: { from: string; to: string }[]; albumCalls: string[] };
+let deps: ClipDeps & { copies: { from: string; to: string }[]; albumCalls: string[]; removed: string[] };
 
 beforeEach(async () => {
   db = makeTestDb();
@@ -19,17 +19,22 @@ beforeEach(async () => {
     slots: [{ id: 's1', recipeId: 'r1', position: 0, cardId: 'c1', lengthSec: 4 }],
   });
   n = 0;
-  const moves: { from: string; to: string }[] = [];
+  const copies: { from: string; to: string }[] = [];
+  const removed: string[] = [];
   const albumCalls: string[] = [];
   deps = {
-    moves,
+    copies,
+    removed,
     albumCalls,
     db: async () => db,
     newId: () => `clip${++n}`,
     now: () => 1000 + n,
-    moveToClips: async (from, name) => {
-      moves.push({ from, to: name });
+    copyToClips: async (from, name) => {
+      copies.push({ from, to: name });
       return `file:///docs/clips/${name}`;
+    },
+    removeFile: async (uri) => {
+      removed.push(uri);
     },
     probe: async () => ({ durationSec: 4.2, width: 1080, height: 1920, fps: 29.97 }),
     saveToAlbum: async (uri) => {
@@ -49,7 +54,7 @@ describe('keepClip', () => {
       id: 'clip1', uri: 'file:///docs/clips/clip1.mp4', durationSec: 4.2, width: 1080, height: 1920,
       fps: 29.97, source: 'camera', chosen: true, albumAssetId: 'asset-1',
     });
-    expect(deps.moves).toEqual([{ from: 'file:///cache/a.mp4', to: 'clip1.mp4' }]);
+    expect(deps.copies).toEqual([{ from: 'file:///cache/a.mp4', to: 'clip1.mp4' }]);
     expect(deps.albumCalls).toEqual(['file:///docs/clips/clip1.mp4']);
     const [row] = await clipsFor(db, 't1', 'r1');
     expect(row).toMatchObject({ id: 'clip1', chosen: true, albumAssetId: 'asset-1' });
@@ -79,5 +84,48 @@ describe('keepClip', () => {
     expect(c.source).toBe('gallery');
     const [row] = await clipsFor(db, 't1', 'r1');
     expect(row.source).toBe('gallery');
+  });
+
+  it('probes the source before copying: probe failure leaves no file and no row', async () => {
+    deps.probe = async () => {
+      throw new Error('bad video');
+    };
+    await expect(keepClip(args, deps)).rejects.toThrow('bad video');
+    expect(deps.copies).toEqual([]);
+    expect(await db.all('SELECT id FROM clips')).toEqual([]);
+  });
+
+  it('deletes the copied file and leaves no row when the insert fails, and a retry succeeds', async () => {
+    const realDb = db;
+    let fail = true;
+    deps.db = async () => ({
+      ...realDb,
+      run: async (sql: string, params?: unknown[]) => {
+        if (fail && sql.startsWith('INSERT INTO clips')) throw new Error('disk full');
+        return realDb.run(sql, params);
+      },
+    });
+    await expect(keepClip(args, deps)).rejects.toThrow('disk full');
+    expect(deps.removed).toEqual(['file:///docs/clips/clip1.mp4']);
+    expect(deps.albumCalls).toEqual([]);
+    expect(await realDb.all('SELECT id FROM clips')).toEqual([]);
+
+    fail = false;
+    const c = await keepClip(args, deps); // same source uri still usable
+    expect(c).toMatchObject({ id: 'clip2', chosen: true });
+    expect(deps.copies[1].from).toBe(args.uri);
+  });
+
+  it('copies to the album only after the row exists, then stores the asset id', async () => {
+    let rowsAtAlbumTime = -1;
+    deps.saveToAlbum = async () => {
+      rowsAtAlbumTime = (await db.all('SELECT id FROM clips')).length;
+      return 'asset-x';
+    };
+    await keepClip(args, deps);
+    expect(rowsAtAlbumTime).toBe(1);
+    const [row] = await clipsFor(db, 't1', 'r1');
+    expect(row.albumAssetId).toBe('asset-x');
+    expect(deps.removed).toEqual([args.uri]);
   });
 });

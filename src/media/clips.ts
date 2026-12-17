@@ -18,8 +18,10 @@ export interface ClipDeps {
   db: () => Promise<Db>;
   newId: () => string;
   now: () => number;
-  /** Moves the file to documentDirectory/clips/<name>; returns the new URI. */
-  moveToClips: (fromUri: string, name: string) => Promise<string>;
+  /** Copies the file to documentDirectory/clips/<name>; returns the new URI. */
+  copyToClips: (fromUri: string, name: string) => Promise<string>;
+  /** Best-effort delete of a local file. */
+  removeFile: (uri: string) => Promise<void>;
   probe: (uri: string) => Promise<ProbeResult>;
   /** Copies the file into the camera-roll album; returns the asset id. */
   saveToAlbum: (uri: string) => Promise<string>;
@@ -31,13 +33,18 @@ const defaultDeps: ClipDeps = {
   db: getDb,
   newId,
   now: Date.now,
-  async moveToClips(fromUri, name) {
+  async copyToClips(fromUri, name) {
     const { Directory, File, Paths } = await import('expo-file-system');
     const dir = new Directory(Paths.document, 'clips');
     dir.create({ idempotent: true, intermediates: true });
     const dest = new File(dir, name);
-    await new File(fromUri).move(dest);
+    new File(fromUri).copy(dest);
     return dest.uri;
+  },
+  async removeFile(uri) {
+    const { File } = await import('expo-file-system');
+    const f = new File(uri);
+    if (f.exists) f.delete();
   },
   probe: probeVideo,
   async saveToAlbum(uri) {
@@ -53,27 +60,34 @@ const defaultDeps: ClipDeps = {
 };
 
 /**
- * Stores a recorded or imported clip: moves it into app storage, probes it, copies it to the
- * camera-roll album (a failure there is logged and never loses the clip), saves it and makes it
- * the chosen take for its slot.
+ * Stores a recorded or imported clip. Probes the source, copies it into app storage, inserts the
+ * chosen row (atomically unchoosing other takes), then copies to the camera-roll album and records
+ * the asset id (an album failure is logged and never loses the clip). The source file is only
+ * deleted after the row exists, so a failed Keep can be retried with the same `uri`.
  */
 export async function keepClip(args: KeepClipArgs, deps: ClipDeps = defaultDeps): Promise<Clip> {
   const id = deps.newId();
-  const uri = await deps.moveToClips(args.uri, `${id}.mp4`);
-  const meta = await deps.probe(uri);
-  let albumAssetId: string | undefined;
+  const meta = await deps.probe(args.uri);
+  const uri = await deps.copyToClips(args.uri, `${id}.mp4`);
+  const clip: Clip = {
+    id, tripId: args.tripId, slotId: args.slotId, uri, durationSec: meta.durationSec,
+    width: meta.width, height: meta.height, fps: meta.fps, source: args.source, chosen: true,
+    createdAt: deps.now(),
+  };
+  const db = await deps.db();
   try {
-    albumAssetId = await deps.saveToAlbum(uri);
+    await addClip(db, clip);
+  } catch (e) {
+    await deps.removeFile(uri).catch((err) => deps.log('Cleanup of copied clip failed', err));
+    throw e;
+  }
+  try {
+    const albumAssetId = await deps.saveToAlbum(uri);
+    await db.run('UPDATE clips SET album_asset_id = ? WHERE id = ?', [albumAssetId, id]);
+    clip.albumAssetId = albumAssetId;
   } catch (e) {
     deps.log('Album copy failed; clip kept in app storage', e);
   }
-  const clip: Clip = {
-    id, tripId: args.tripId, slotId: args.slotId, uri, durationSec: meta.durationSec,
-    width: meta.width, height: meta.height, fps: meta.fps, source: args.source, chosen: false,
-    albumAssetId, createdAt: deps.now(),
-  };
-  const db = await deps.db();
-  await addClip(db, clip);
-  await chooseClip(db, id);
-  return { ...clip, chosen: true };
+  await deps.removeFile(args.uri).catch((err) => deps.log('Cleanup of source file failed', err));
+  return clip;
 }
