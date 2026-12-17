@@ -48,3 +48,19 @@ export function embedUrl(link: string): string | undefined {
       return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(trimmed)}`;
   }
 }
+
+/**
+ * Navigation policy for the embed WebView: https only; the embed itself, same-host top-frame
+ * navigations and the embed's own sub-frames are allowed; any other top-frame navigation is blocked.
+ */
+export function allowEmbedNavigation(embedUri: string, req: { url: string; isTopFrame?: boolean }): boolean {
+  try {
+    const target = new URL(req.url);
+    if (target.protocol !== 'https:') return false;
+    if (req.url === embedUri) return true;
+    if (req.isTopFrame === false) return true;
+    return target.hostname === new URL(embedUri).hostname;
+  } catch {
+    return false;
+  }
+}

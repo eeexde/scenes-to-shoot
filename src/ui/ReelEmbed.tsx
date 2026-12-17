@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
-import { embedUrl } from '../domain/embed';
+import { allowEmbedNavigation, embedUrl } from '../domain/embed';
 
 interface Props {
   link?: string;
@@ -13,7 +13,7 @@ interface Props {
 }
 
 /** Online: official reel embed. Offline, unembeddable, errored or slow: the saved screenshot. */
-export function ReelEmbed({ link, screenshot, online, timeoutMs = 8000 }: Props) {
+function EmbedInner({ link, screenshot, online, timeoutMs = 8000 }: Props) {
   const uri = link ? embedUrl(link) : undefined;
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -31,10 +31,16 @@ export function ReelEmbed({ link, screenshot, online, timeoutMs = 8000 }: Props)
         <WebView
           source={{ uri }}
           style={styles.fill}
-          onLoadEnd={() => setLoaded(true)}
+          onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
           onHttpError={() => setFailed(true)}
-          allowsInlineMediaPlayback
+          originWhitelist={['https://*']}
+          onShouldStartLoadWithRequest={(req) => allowEmbedNavigation(uri, req)}
+          setSupportMultipleWindows={false}
+          allowFileAccess={false}
+          allowFileAccessFromFileURLs={false}
+          allowUniversalAccessFromFileURLs={false}
+          mixedContentMode="never"
         />
       </View>
     );
@@ -58,3 +64,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#eee' },
 });
+
+export function ReelEmbed(props: Props) {
+  // Keyed by link so failed/loaded state resets when the card changes.
+  return <EmbedInner key={props.link} {...props} />;
+}

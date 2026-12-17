@@ -50,7 +50,7 @@ describe('ReelEmbed', () => {
 
   it('stays on the WebView once loaded', async () => {
     await render(<ReelEmbed link={LINK} screenshot={SHOT} online />);
-    await act(async () => screen.getByTestId('webview').props.onLoadEnd());
+    await act(async () => screen.getByTestId('webview').props.onLoad());
     await act(async () => { jest.advanceTimersByTime(20000); });
     expect(screen.getByTestId('webview')).toBeTruthy();
   });

@@ -1,4 +1,4 @@
-import { embedUrl } from '../embed';
+import { allowEmbedNavigation, embedUrl } from '../embed';
 
 describe('embedUrl', () => {
   it('builds Instagram reel and post embeds', () => {
@@ -24,5 +24,27 @@ describe('embedUrl', () => {
     expect(embedUrl('https://example.com/video/1')).toBeUndefined();
     expect(embedUrl('https://www.instagram.com/someuser/')).toBeUndefined();
     expect(embedUrl('https://www.youtube.com/')).toBeUndefined();
+  });
+});
+
+describe('allowEmbedNavigation', () => {
+  const embed = 'https://www.instagram.com/reel/Cabc/embed';
+  it('allows the embed URL itself', () => {
+    expect(allowEmbedNavigation(embed, { url: embed, isTopFrame: true })).toBe(true);
+  });
+  it('allows same-host top-frame navigation', () => {
+    expect(allowEmbedNavigation(embed, { url: 'https://www.instagram.com/accounts/login/', isTopFrame: true })).toBe(true);
+  });
+  it('blocks off-host top-frame navigation', () => {
+    expect(allowEmbedNavigation(embed, { url: 'https://evil.example/x', isTopFrame: true })).toBe(false);
+    expect(allowEmbedNavigation(embed, { url: 'https://evil.example/x' })).toBe(false);
+  });
+  it('blocks non-https', () => {
+    expect(allowEmbedNavigation(embed, { url: 'http://www.instagram.com/reel/Cabc/embed', isTopFrame: true })).toBe(false);
+    expect(allowEmbedNavigation(embed, { url: 'http://cdn.example/x', isTopFrame: false })).toBe(false);
+    expect(allowEmbedNavigation(embed, { url: 'intent://x', isTopFrame: true })).toBe(false);
+  });
+  it('allows off-host sub-frame loads', () => {
+    expect(allowEmbedNavigation(embed, { url: 'https://cdn.example/frame', isTopFrame: false })).toBe(true);
   });
 });
