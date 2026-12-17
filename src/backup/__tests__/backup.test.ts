@@ -12,6 +12,7 @@ import {
   importBackup,
   InvalidBackupError,
   UnsupportedBackupError,
+  DEFAULT_LIMITS,
   type BackupDeps,
 } from '../backup';
 
@@ -23,6 +24,7 @@ function fakeDeps() {
   const deps: BackupDeps = {
     now: () => new Date(2026, 11, 18, 10, 0, 0),
     readBytes: async (uri) => files.get(uri),
+    fileSize: async (uri) => files.get(uri)?.length,
     writeCacheFile: async (name, bytes) => {
       files.set(`file:///cache/${name}`, bytes);
       return `file:///cache/${name}`;
@@ -208,6 +210,7 @@ describe('backup', () => {
     await expect(run()).rejects.toThrow();
     expect(await listCards(db)).toEqual([]);
     expect(ctx.files.has(DOC + 's1.jpg')).toBe(false);
+    expect([...ctx.files.keys()].filter((k) => k.startsWith(DOC))).toEqual([]);
   });
 
   it('removes newly written screenshots if a later write fails, keeping pre-existing ones', async () => {
@@ -230,8 +233,8 @@ describe('backup', () => {
     const { run } = await importBytes(db, zip, ctx);
     await expect(run()).rejects.toThrow('disk full');
     expect(ctx.files.has(DOC + 's1.jpg')).toBe(false);
+    expect((await getCard(db, 'c1'))?.screenshots).toEqual([DOC + 'old.jpg']);
     expect([...(ctx.files.get(DOC + 'old.jpg') as Uint8Array)]).toEqual([0]);
-    expect(await listCards(db)).toEqual([]);
   });
 
   it('drops screenshot references that have no file in the zip', async () => {
@@ -240,5 +243,54 @@ describe('backup', () => {
     const { run } = await importBytes(db, zip);
     await run();
     expect((await getCard(db, 'c1'))?.screenshots).toEqual([]);
+  });
+
+  it('rejects a slot whose card exists neither in the backup nor the DB, and rolls back', async () => {
+    const db = await freshDb();
+    const zip = await zipWith({ 'data.json': goodData({ cards: [card({ screenshots: [] })], recipes: [{ ...recipe, slots: [{ ...recipe.slots[0], cardId: 'ghost' }] }] }) });
+    const { run } = await importBytes(db, zip);
+    await expect(run()).rejects.toBeInstanceOf(InvalidBackupError);
+    expect(await listCards(db)).toEqual([]);
+    expect(await listRecipes(db)).toEqual([]);
+  });
+
+  it('accepts a slot whose card is already in the local DB', async () => {
+    const db = await freshDb();
+    await saveCard(db, card({ screenshots: [] }));
+    const { run } = await importBytes(db, await zipWith({ 'data.json': goodData({ recipes: [recipe] }) }));
+    await expect(run()).resolves.toEqual({ cards: 0, recipes: 1, trips: 0 });
+  });
+
+  describe('size limits', () => {
+    const small = { ...DEFAULT_LIMITS };
+    async function expectTooBig(entries: Record<string, string | Uint8Array>, limits: typeof small, zipSize?: number) {
+      const db = await freshDb();
+      const ctx = fakeDeps();
+      const bytes = await zipWith(entries);
+      ctx.files.set('file:///in.zip', bytes);
+      if (zipSize !== undefined) ctx.deps.fileSize = async () => zipSize;
+      await expect(importBackup(db, 'file:///in.zip', ctx.deps, limits)).rejects.toBeInstanceOf(InvalidBackupError);
+      expect(await listCards(db)).toEqual([]);
+      expect([...ctx.files.keys()].filter((k) => k.startsWith(DOC))).toEqual([]);
+    }
+    const ok = { 'data.json': goodData() };
+
+    it('caps the zip file size before reading it', async () => {
+      const ctx = fakeDeps();
+      ctx.files.set('file:///in.zip', await zipWith(ok));
+      ctx.deps.fileSize = async () => 301 * 1024 * 1024;
+      const read = jest.spyOn(ctx.deps, 'readBytes');
+      await expect(importBackup(await freshDb(), 'file:///in.zip', ctx.deps)).rejects.toBeInstanceOf(InvalidBackupError);
+      expect(read).not.toHaveBeenCalled();
+    });
+    it('caps entry count', () => expectTooBig({ ...ok, a: 'x', b: 'x' }, { ...small, entries: 2 }));
+    it('caps data.json size', () => expectTooBig(ok, { ...small, dataJsonBytes: 10 }));
+    it('caps a screenshot size', () =>
+      expectTooBig({ ...ok, 'screens/a.jpg': new Uint8Array(100) }, { ...small, screenshotBytes: 50 }));
+    it('caps total unpacked size', () =>
+      expectTooBig(
+        { ...ok, 'screens/a.jpg': new Uint8Array(100), 'screens/b.jpg': new Uint8Array(100) },
+        { ...small, totalBytes: 150 + ok['data.json'].length },
+      ));
   });
 });

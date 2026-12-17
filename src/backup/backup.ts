@@ -29,6 +29,8 @@ export interface BackupDeps {
   readBytes: (uri: string) => Promise<Uint8Array | undefined>;
   /** Writes a file into the cache directory (replacing any same-named file); returns its URI. */
   writeCacheFile: (name: string, bytes: Uint8Array) => Promise<string>;
+  /** Size in bytes; undefined when the file does not exist. */
+  fileSize: (uri: string) => Promise<number | undefined>;
   share: (uri: string) => Promise<void>;
   /** URI of documentDirectory/screens/<name>. */
   screenshotUri: (name: string) => Promise<string>;
@@ -45,6 +47,11 @@ const defaultDeps: BackupDeps = {
     const { File } = await import('expo-file-system');
     const f = new File(uri);
     return f.exists ? f.bytes() : undefined;
+  },
+  async fileSize(uri) {
+    const { File } = await import('expo-file-system');
+    const f = new File(uri);
+    return f.exists ? f.size : undefined;
   },
   async writeCacheFile(name, bytes) {
     const { File, Paths } = await import('expo-file-system');
@@ -217,18 +224,60 @@ function assertSafeEntryNames(names: string[]) {
 
 // ---------- import ----------
 
+export interface BackupLimits {
+  zipBytes: number;
+  entries: number;
+  dataJsonBytes: number;
+  screenshotBytes: number;
+  totalBytes: number;
+}
+export const DEFAULT_LIMITS: BackupLimits = {
+  zipBytes: 300 * 1024 * 1024,
+  entries: 5000,
+  dataJsonBytes: 5 * 1024 * 1024,
+  screenshotBytes: 25 * 1024 * 1024,
+  totalBytes: 500 * 1024 * 1024,
+};
+
+/** Declared (central-directory) uncompressed size of an entry; JSZip verifies it while inflating. */
+function declaredSize(entry: JSZip.JSZipObject): number {
+  const size = (entry as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize;
+  return typeof size === 'number' ? size : 0;
+}
+
+function assertWithinLimits(zip: JSZip, limits: BackupLimits) {
+  const entries = Object.values(zip.files);
+  if (entries.length > limits.entries) throw new InvalidBackupError('too many entries in archive');
+  let total = 0;
+  for (const e of entries) {
+    if (e.dir) continue;
+    const size = declaredSize(e);
+    const cap = e.name === 'data.json' ? limits.dataJsonBytes : limits.screenshotBytes;
+    if (size > cap) throw new InvalidBackupError(`${e.name} is too large`);
+    total += size;
+  }
+  if (total > limits.totalBytes) throw new InvalidBackupError('archive is too large when unpacked');
+}
+
 /**
  * Merges a backup into the DB in a single transaction, so a bad file leaves the DB untouched.
  * Cards: the newer createdAt wins (ties keep the existing card). Recipes and trips have no
  * createdAt, so an imported one replaces the existing one with the same id. Screenshot files
- * are written (only for cards actually applied) before COMMIT; any failure removes the files
- * this run created. Returns how many cards/recipes/trips were written.
+ * are written one at a time AFTER the commit (only for applied cards, never over an existing
+ * file). If a write fails, files created by this run are removed, the affected cards' screenshot
+ * references are trimmed to files that exist, and the error is rethrown (the rest of the import
+ * stays committed). Archive sizes are capped before anything is inflated.
+ * Returns how many cards/recipes/trips were written.
  */
 export async function importBackup(
   db: Db,
   zipUri: string,
   deps: BackupDeps = defaultDeps,
+  limits: BackupLimits = DEFAULT_LIMITS,
 ): Promise<{ cards: number; recipes: number; trips: number }> {
+  const size = await deps.fileSize(zipUri);
+  if (size === undefined) throw new InvalidBackupError('file not found');
+  if (size > limits.zipBytes) throw new InvalidBackupError('file is too large');
   const bytes = await deps.readBytes(zipUri);
   if (!bytes) throw new InvalidBackupError('file not found');
   let zip: JSZip;
@@ -238,44 +287,63 @@ export async function importBackup(
     throw new InvalidBackupError('not a zip file');
   }
   assertSafeEntryNames(Object.keys(zip.files));
+  assertWithinLimits(zip, limits);
   const dataFile = zip.file('data.json');
   if (!dataFile) throw new InvalidBackupError('data.json is missing');
   const data = parseData(await dataFile.async('string'));
 
-  // Read the screenshot bytes up front; references with no file in the zip are dropped.
-  const available = new Map<string, Uint8Array>();
-  for (const c of data.cards) {
-    for (const rel of c.screenshots) {
-      const entry = zip.file(rel);
-      if (entry && !available.has(rel)) available.set(rel, await entry.async('uint8array'));
+  // Files to write after commit: [card id, screenshot names] for applied cards.
+  const pending: { cardId: string; names: string[] }[] = [];
+  const counts = await withTx(db, async () => {
+    let cards = 0;
+    for (const c of data.cards) {
+      const existing = await db.get<{ created_at: number }>('SELECT created_at FROM cards WHERE id = ?', [c.id]);
+      if (existing && existing.created_at >= c.createdAt) continue;
+      // References with no file in the zip are dropped.
+      const names = c.screenshots.filter((rel) => zip.file(rel)).map((rel) => rel.slice('screens/'.length));
+      const uris = await Promise.all(names.map((n) => deps.screenshotUri(n)));
+      await upsertCard(db, { ...c, screenshots: uris });
+      pending.push({ cardId: c.id, names });
+      cards += 1;
     }
-  }
+    for (const r of data.recipes) await replaceRecipe(db, r);
+    for (const t of data.trips) await replaceTrip(db, t);
+    for (const r of data.recipes) {
+      for (const s of r.slots) {
+        const found = await db.get('SELECT 1 AS x FROM cards WHERE id = ?', [s.cardId]);
+        if (!found) throw new InvalidBackupError(`slot ${s.id} references unknown card ${s.cardId}`);
+      }
+    }
+    return { cards, recipes: data.recipes.length, trips: data.trips.length };
+  });
 
   const created: string[] = [];
   try {
-    return await withTx(db, async () => {
-      let cards = 0;
-      for (const c of data.cards) {
-        const existing = await db.get<{ created_at: number }>('SELECT created_at FROM cards WHERE id = ?', [c.id]);
-        if (existing && existing.created_at >= c.createdAt) continue;
-        const names = c.screenshots.filter((rel) => available.has(rel)).map((rel) => rel.slice('screens/'.length));
-        const uris = await Promise.all(names.map((n) => deps.screenshotUri(n)));
-        await upsertCard(db, { ...c, screenshots: uris });
-        for (const n of names) {
-          // Never clobber an existing local file with untrusted bytes.
-          if (await deps.screenshotExists(n)) continue;
-          created.push(n);
-          await deps.writeScreenshot(n, available.get(`screens/${n}`) as Uint8Array);
-        }
-        cards += 1;
+    for (const { names } of pending) {
+      for (const n of names) {
+        // Never clobber an existing local file with untrusted bytes.
+        if (await deps.screenshotExists(n)) continue;
+        const entry = zip.file(`screens/${n}`) as JSZip.JSZipObject;
+        const fileBytes = await entry.async('uint8array');
+        if (fileBytes.length > limits.screenshotBytes) throw new InvalidBackupError(`${n} is too large`);
+        created.push(n);
+        await deps.writeScreenshot(n, fileBytes);
       }
-      for (const r of data.recipes) await replaceRecipe(db, r);
-      for (const t of data.trips) await replaceTrip(db, t);
-      return { cards, recipes: data.recipes.length, trips: data.trips.length };
-    });
+    }
   } catch (e) {
     for (const n of created) await deps.removeScreenshot(n).catch(() => {});
+    await trimMissingScreenshots(db, pending, deps).catch(() => {});
     throw e;
+  }
+  return counts;
+}
+
+/** Drops screenshot references whose file does not exist, for the cards this import applied. */
+async function trimMissingScreenshots(db: Db, pending: { cardId: string; names: string[] }[], deps: BackupDeps) {
+  for (const { cardId, names } of pending) {
+    const kept: string[] = [];
+    for (const n of names) if (await deps.screenshotExists(n)) kept.push(await deps.screenshotUri(n));
+    await db.run('UPDATE cards SET screenshots = ? WHERE id = ?', [JSON.stringify(kept), cardId]);
   }
 }
 
