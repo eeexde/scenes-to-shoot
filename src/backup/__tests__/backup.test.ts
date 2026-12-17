@@ -10,6 +10,7 @@ import { makeTestDb } from '../../test/sqliteAdapter';
 import {
   exportBackup,
   importBackup,
+  readEntryBounded,
   InvalidBackupError,
   UnsupportedBackupError,
   DEFAULT_LIMITS,
@@ -259,6 +260,80 @@ describe('backup', () => {
     await saveCard(db, card({ screenshots: [] }));
     const { run } = await importBytes(db, await zipWith({ 'data.json': goodData({ recipes: [recipe] }) }));
     await expect(run()).resolves.toEqual({ cards: 0, recipes: 1, trips: 0 });
+  });
+
+  describe('bounded inflation (forged headers)', () => {
+    async function bigZip() {
+      const zip = new JSZip();
+      zip.file('data.json', goodData());
+      zip.file('screens/a.jpg', new Uint8Array(2_000_000));
+      const loaded = await JSZip.loadAsync(await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }));
+      return loaded;
+    }
+
+    it('stops inflating early when the real size exceeds the cap', async () => {
+      const entry = (await bigZip()).file('screens/a.jpg') as JSZip.JSZipObject;
+      const progress = { bytes: 0 };
+      await expect(readEntryBounded(entry, 1000, { left: 1e9 }, progress)).rejects.toBeInstanceOf(InvalidBackupError);
+      expect(progress.bytes).toBeLessThan(1000 + 1_000_000);
+      expect(progress.bytes).toBeLessThan(2_000_000);
+    });
+
+    it('stops when the shared archive budget runs out', async () => {
+      const entry = (await bigZip()).file('screens/a.jpg') as JSZip.JSZipObject;
+      await expect(readEntryBounded(entry, 1e9, { left: 1000 })).rejects.toBeInstanceOf(InvalidBackupError);
+    });
+
+    function forge(mutate: (data: { uncompressedSize?: unknown }, name: string) => void) {
+      const real = JSZip.loadAsync.bind(JSZip);
+      return jest.spyOn(JSZip, 'loadAsync').mockImplementation(async (d) => {
+        const z = await real(d as never);
+        for (const e of Object.values(z.files)) mutate((e as never as { _data: { uncompressedSize?: unknown } })._data, e.name);
+        return z;
+      });
+    }
+
+    it('rejects a screenshot whose declared size is small but real content is huge', async () => {
+      const spy = forge((d, name) => { if (name === 'screens/a.jpg') d.uncompressedSize = 10; });
+      try {
+        const db = await freshDb();
+        const ctx = fakeDeps();
+        const zip = new JSZip();
+        zip.file('data.json', goodData({ cards: [card({ screenshots: ['screens/a.jpg'] })] }));
+        zip.file('screens/a.jpg', new Uint8Array(2_000_000));
+        ctx.files.set('file:///in.zip', await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }));
+        const limits = { ...DEFAULT_LIMITS, screenshotBytes: 1000 };
+        await expect(importBackup(db, 'file:///in.zip', ctx.deps, limits)).rejects.toBeInstanceOf(InvalidBackupError);
+        expect([...ctx.files.keys()].filter((k) => k.startsWith(DOC))).toEqual([]);
+        expect((await getCard(db, 'c1'))?.screenshots).toEqual([]);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('rejects data.json whose declared size is small but real content exceeds the cap', async () => {
+      const spy = forge((d, name) => { if (name === 'data.json') d.uncompressedSize = 10; });
+      try {
+        const db = await freshDb();
+        const bytes = await zipWith({ 'data.json': goodData({ pad: 'x'.repeat(100_000) }) });
+        const ctx = fakeDeps();
+        ctx.files.set('file:///in.zip', bytes);
+        const limits = { ...DEFAULT_LIMITS, dataJsonBytes: 1000 };
+        await expect(importBackup(db, 'file:///in.zip', ctx.deps, limits)).rejects.toBeInstanceOf(InvalidBackupError);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it('fails closed when the declared size is missing', async () => {
+      const spy = forge((d) => { delete d.uncompressedSize; });
+      try {
+        const { run } = await importBytes(await freshDb(), await zipWith({ 'data.json': goodData() }));
+        await expect(run()).rejects.toBeInstanceOf(InvalidBackupError);
+      } finally {
+        spy.mockRestore();
+      }
+    });
   });
 
   describe('size limits', () => {

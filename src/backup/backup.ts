@@ -239,10 +239,13 @@ export const DEFAULT_LIMITS: BackupLimits = {
   totalBytes: 500 * 1024 * 1024,
 };
 
-/** Declared (central-directory) uncompressed size of an entry; JSZip verifies it while inflating. */
+/** Declared (central-directory) uncompressed size; a missing value fails closed. */
 function declaredSize(entry: JSZip.JSZipObject): number {
-  const size = (entry as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize;
-  return typeof size === 'number' ? size : 0;
+  const size = (entry as unknown as { _data?: { uncompressedSize?: unknown } })._data?.uncompressedSize;
+  if (typeof size !== 'number' || !Number.isFinite(size) || size < 0) {
+    throw new InvalidBackupError(`${entry.name} has no valid size`);
+  }
+  return size;
 }
 
 function assertWithinLimits(zip: JSZip, limits: BackupLimits) {
@@ -257,6 +260,70 @@ function assertWithinLimits(zip: JSZip, limits: BackupLimits) {
     total += size;
   }
   if (total > limits.totalBytes) throw new InvalidBackupError('archive is too large when unpacked');
+}
+
+interface InternalStream {
+  on(ev: 'data', cb: (chunk: Uint8Array) => void): InternalStream;
+  on(ev: 'error', cb: (e: Error) => void): InternalStream;
+  on(ev: 'end', cb: () => void): InternalStream;
+  pause(): InternalStream;
+  resume(): InternalStream;
+}
+
+/** Archive-wide allowance of real inflated bytes, shared by every bounded read. */
+export interface InflateBudget { left: number }
+
+/**
+ * Inflates an entry while counting real bytes (declared sizes can be forged). Stops the stream and
+ * throws InvalidBackupError as soon as the entry cap or the shared budget is exceeded, so memory
+ * use stays within roughly cap + one chunk. `progress.bytes` reports bytes consumed (for tests).
+ */
+export function readEntryBounded(
+  entry: JSZip.JSZipObject,
+  cap: number,
+  budget: InflateBudget,
+  progress: { bytes: number } = { bytes: 0 },
+): Promise<Uint8Array> {
+  return new Promise((resolve, reject) => {
+    const chunks: Uint8Array[] = [];
+    let done = false;
+    // internalStream exists at runtime (JSZip StreamHelper) but is missing from the typings.
+    const stream = (entry as unknown as { internalStream(t: 'uint8array'): InternalStream }).internalStream('uint8array');
+    const fail = (e: Error) => {
+      if (done) return;
+      done = true;
+      chunks.length = 0;
+      reject(e);
+    };
+    stream
+      .on('data', (chunk: Uint8Array) => {
+        if (done) return;
+        progress.bytes += chunk.length;
+        budget.left -= chunk.length;
+        if (progress.bytes > cap) {
+          stream.pause();
+          return fail(new InvalidBackupError(`${entry.name} is too large`));
+        }
+        if (budget.left < 0) {
+          stream.pause();
+          return fail(new InvalidBackupError('archive is too large when unpacked'));
+        }
+        chunks.push(chunk);
+      })
+      .on('error', (e: Error) => fail(e))
+      .on('end', () => {
+        if (done) return;
+        done = true;
+        const out = new Uint8Array(progress.bytes);
+        let at = 0;
+        for (const c of chunks) {
+          out.set(c, at);
+          at += c.length;
+        }
+        resolve(out);
+      })
+      .resume();
+  });
 }
 
 /**
@@ -290,7 +357,9 @@ export async function importBackup(
   assertWithinLimits(zip, limits);
   const dataFile = zip.file('data.json');
   if (!dataFile) throw new InvalidBackupError('data.json is missing');
-  const data = parseData(await dataFile.async('string'));
+  const budget: InflateBudget = { left: limits.totalBytes };
+  const dataBytes = await readEntryBounded(dataFile, limits.dataJsonBytes, budget);
+  const data = parseData(new TextDecoder().decode(dataBytes));
 
   // Files to write after commit: [card id, screenshot names] for applied cards.
   const pending: { cardId: string; names: string[] }[] = [];
@@ -324,15 +393,14 @@ export async function importBackup(
         // Never clobber an existing local file with untrusted bytes.
         if (await deps.screenshotExists(n)) continue;
         const entry = zip.file(`screens/${n}`) as JSZip.JSZipObject;
-        const fileBytes = await entry.async('uint8array');
-        if (fileBytes.length > limits.screenshotBytes) throw new InvalidBackupError(`${n} is too large`);
+        const fileBytes = await readEntryBounded(entry, limits.screenshotBytes, budget);
         created.push(n);
         await deps.writeScreenshot(n, fileBytes);
       }
     }
   } catch (e) {
     for (const n of created) await deps.removeScreenshot(n).catch(() => {});
-    await trimMissingScreenshots(db, pending, deps).catch(() => {});
+    await trimMissingScreenshots(db, pending, deps).catch((err) => console.warn('backup: could not repair screenshot references', err));
     throw e;
   }
   return counts;
