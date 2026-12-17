@@ -52,8 +52,7 @@ export default function CardScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Record"
-            // The record route arrives in Task 8; drop the cast then.
-            onPress={() => router.push({ pathname: '/record/[tripId]/[slotId]', params: { tripId, slotId } } as never)}
+            onPress={() => router.push({ pathname: '/record/[tripId]/[slotId]', params: { tripId, slotId } })}
             style={[styles.btn, styles.primary]}
           >
             <Text style={styles.primaryText}>Record</Text>

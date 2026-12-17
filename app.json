@@ -40,6 +40,30 @@
             "image/*"
           ]
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Scenes to Shoot to use the camera to record your clips.",
+          "microphonePermission": "Allow Scenes to Shoot to record audio with your clips.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow Scenes to Shoot to access your videos.",
+          "savePhotosPermission": "Allow Scenes to Shoot to save clips to your gallery.",
+          "granularPermissions": [
+            "video"
+          ]
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Scenes to Shoot to import videos from your gallery."
+        }
       ]
     ],
     "experiments": {
