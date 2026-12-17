@@ -1,16 +1,16 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { listCards } from '@/db/cards';
 import { clipsFor } from '@/db/clips';
 import type { Db } from '@/db/db';
 import { getRecipe } from '@/db/recipes';
-import { buildCutPlan, maxInPoint, type AudioMode } from '@/domain/cutPlan';
+import { buildCutPlan, lowFpsSlotIds, maxInPoint, type AudioMode } from '@/domain/cutPlan';
 import { canMakeVideo, progress } from '@/domain/recipe';
 import type { Clip, ShotCard, VideoRecipe } from '@/domain/types';
-import { makeVideo, type MadeVideo } from '@/media/roughCut';
+import { createRoughCutSession, type MadeVideo } from '@/media/roughCut';
 import { LoadError } from '@/ui/LoadError';
 import { useLoad } from '@/ui/useLoad';
 
@@ -51,6 +51,9 @@ function MakeVideo({ recipe, cards, clips }: { recipe: VideoRecipe; cards: ShotC
   const [music, setMusic] = useState<{ uri: string; name: string }>();
   const [inPoints, setInPoints] = useState<Record<string, number>>({});
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
+  // Owns this screen's cache files (renders, music copy); all are removed when the screen closes.
+  const [session] = useState(createRoughCutSession);
+  useEffect(() => () => void session.cleanup(), [session]);
 
   const p = progress(recipe, clips);
   const chosen = new Map(clips.filter((c) => c.chosen).map((c) => [c.slotId, c]));
@@ -61,14 +64,16 @@ function MakeVideo({ recipe, cards, clips }: { recipe: VideoRecipe; cards: ShotC
   const pickMusic = async () => {
     const DocumentPicker = await import('expo-document-picker');
     const res = await DocumentPicker.getDocumentAsync({ type: 'audio/*', copyToCacheDirectory: true });
-    if (!res.canceled) setMusic({ uri: res.assets[0].uri, name: res.assets[0].name });
+    if (res.canceled) return;
+    setMusic({ uri: res.assets[0].uri, name: res.assets[0].name });
+    await session.setMusic(res.assets[0].uri);
   };
 
   const make = async () => {
     setPhase({ kind: 'rendering', fraction: 0 });
     try {
       const plan = buildCutPlan(recipe, clips, { audio, musicUri: music?.uri, inPoints });
-      const video = await makeVideo(plan, (fraction) => setPhase({ kind: 'rendering', fraction }));
+      const video = await session.make(plan, (fraction) => setPhase({ kind: 'rendering', fraction }));
       setPhase({ kind: 'done', video });
     } catch (e) {
       setPhase({ kind: 'failed', message: e instanceof Error ? e.message : String(e) });
@@ -76,6 +81,11 @@ function MakeVideo({ recipe, cards, clips }: { recipe: VideoRecipe; cards: ShotC
   };
 
   const missing = p.missingSlotIds.length;
+  const ordered = [...recipe.slots].sort((a, b) => a.position - b.position);
+  const lowFps = lowFpsSlotIds(recipe, clips).map((sid) => {
+    const n = ordered.findIndex((s) => s.id === sid) + 1;
+    return `Shot ${n} is ${Math.round(chosen.get(sid)?.fps ?? 0)} fps; video may play slightly choppy.`;
+  });
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Stack.Screen options={{ title: `Make: ${recipe.title}` }} />
@@ -102,40 +112,41 @@ function MakeVideo({ recipe, cards, clips }: { recipe: VideoRecipe; cards: ShotC
       )}
 
       <Text style={styles.heading}>Shots</Text>
-      {[...recipe.slots]
-        .sort((a, b) => a.position - b.position)
-        .map((s) => {
-          const title = titles.get(s.cardId) ?? 'Missing card';
-          const clip = chosen.get(s.id);
-          if (!clip) {
-            return <Text key={s.id} style={styles.missing}>{`○ ${title}: not shot, skipped`}</Text>;
-          }
-          const max = maxInPoint(clip.durationSec, s.lengthSec);
-          const at = Math.min(inPoints[s.id] ?? 0, max);
-          const step = (delta: number) => {
-            const next = Math.round(Math.min(max, Math.max(0, at + delta)) * 10) / 10;
-            setInPoints({ ...inPoints, [s.id]: next });
-          };
-          return (
-            <View key={s.id} style={styles.slot}>
-              <Text style={styles.slotTitle}>{`✓ ${title} · ${s.lengthSec}s`}</Text>
-              {max > 0 ? (
-                <View style={styles.row}>
-                  <Pressable accessibilityRole="button" accessibilityLabel={`${title} start earlier`} disabled={rendering || at <= 0} onPress={() => step(-IN_POINT_STEP_SEC)} style={styles.stepBtn}>
-                    <Text>−</Text>
-                  </Pressable>
-                  <Text accessibilityLabel={`${title} starts at ${at.toFixed(1)} seconds`}>{`Start ${at.toFixed(1)}s of ${max.toFixed(1)}s`}</Text>
-                  <Pressable accessibilityRole="button" accessibilityLabel={`${title} start later`} disabled={rendering || at >= max} onPress={() => step(IN_POINT_STEP_SEC)} style={styles.stepBtn}>
-                    <Text>+</Text>
-                  </Pressable>
-                </View>
-              ) : (
-                <Text style={styles.note}>{clip.durationSec < s.lengthSec ? `Clip is ${clip.durationSec.toFixed(1)}s, uses all of it` : 'Uses the whole clip'}</Text>
-              )}
-            </View>
-          );
-        })}
+      {ordered.map((s) => {
+        const title = titles.get(s.cardId) ?? 'Missing card';
+        const clip = chosen.get(s.id);
+        if (!clip) {
+          return <Text key={s.id} style={styles.missing}>{`○ ${title}: not shot, skipped`}</Text>;
+        }
+        const max = maxInPoint(clip.durationSec, s.lengthSec);
+        const at = Math.min(inPoints[s.id] ?? 0, max);
+        const step = (delta: number) => {
+          const next = Math.round(Math.min(max, Math.max(0, at + delta)) * 10) / 10;
+          setInPoints({ ...inPoints, [s.id]: next });
+        };
+        return (
+          <View key={s.id} style={styles.slot}>
+            <Text style={styles.slotTitle}>{`✓ ${title} · ${s.lengthSec}s`}</Text>
+            {max > 0 ? (
+              <View style={styles.row}>
+                <Pressable accessibilityRole="button" accessibilityLabel={`${title} start earlier`} disabled={rendering || at <= 0} onPress={() => step(-IN_POINT_STEP_SEC)} style={styles.stepBtn}>
+                  <Text>−</Text>
+                </Pressable>
+                <Text accessibilityLabel={`${title} starts at ${at.toFixed(1)} seconds`}>{`Start ${at.toFixed(1)}s of ${max.toFixed(1)}s`}</Text>
+                <Pressable accessibilityRole="button" accessibilityLabel={`${title} start later`} disabled={rendering || at >= max} onPress={() => step(IN_POINT_STEP_SEC)} style={styles.stepBtn}>
+                  <Text>+</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <Text style={styles.note}>{clip.durationSec < s.lengthSec ? `Clip is ${clip.durationSec.toFixed(1)}s, uses all of it` : 'Uses the whole clip'}</Text>
+            )}
+          </View>
+        );
+      })}
 
+      {lowFps.map((msg) => (
+        <Text key={msg} style={styles.warn}>{msg}</Text>
+      ))}
       {missing > 0 && p.done > 0 && (
         <Text style={styles.warn}>{`${missing} of ${p.total} shots missing, make anyway?`}</Text>
       )}
@@ -154,7 +165,7 @@ function MakeVideo({ recipe, cards, clips }: { recipe: VideoRecipe; cards: ShotC
         <>
           <Preview uri={phase.video.uri} />
           <Text style={styles.saved}>
-            {phase.video.albumError ? `Video made, but not saved to gallery: ${phase.video.albumError}` : 'Saved to gallery'}
+            {phase.video.albumError ? `Video made, but not saved to gallery: ${phase.video.albumError}. It is deleted when you leave this screen; allow gallery access and make it again.` : 'Saved to gallery'}
           </Text>
         </>
       )}

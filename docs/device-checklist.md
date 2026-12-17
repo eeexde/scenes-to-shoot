@@ -68,3 +68,5 @@
 - [ ] A corrupt/missing clip file shows a readable "Render failed (ERROR_CODE_...)" message instead of crashing.
 - [ ] HDR (10-bit) clips recorded on the S26 Ultra render with normal SDR colors (tone-mapped).
 - [ ] Airplane mode: Make video works offline.
+- [ ] A 24 fps gallery clip shows "Shot N is 24 fps; video may play slightly choppy." before making.
+- [ ] Cache cleanup: after making twice and leaving the screen, no `rough-cut-*.mp4` or picked music copy remains in the app cache (`adb shell run-as com.edrian.scenestoshoot ls cache cache/DocumentPicker`); the album copy is still in Gallery.

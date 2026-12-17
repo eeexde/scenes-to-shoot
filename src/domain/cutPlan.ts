@@ -68,3 +68,18 @@ export function buildCutPlan(recipe: VideoRecipe, clips: Clip[], opts: CutPlanOp
     fps: 30,
   };
 }
+
+/** Below this a source cannot fill 30 fps output; Media3 1.9 only drops frames, never repeats them. */
+export const LOW_FPS_THRESHOLD = 29.5;
+
+/** Slot ids, in position order, whose chosen clip is slower than the 30 fps output. */
+export function lowFpsSlotIds(recipe: VideoRecipe, clips: Clip[]): string[] {
+  const chosen = new Map(clips.filter((c) => c.chosen).map((c) => [c.slotId, c]));
+  return [...recipe.slots]
+    .sort((a, b) => a.position - b.position)
+    .filter((s) => {
+      const c = chosen.get(s.id);
+      return !!c && c.fps < LOW_FPS_THRESHOLD;
+    })
+    .map((s) => s.id);
+}

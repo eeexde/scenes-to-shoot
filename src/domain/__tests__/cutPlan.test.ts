@@ -1,14 +1,14 @@
-import { buildCutPlan, MissingMusicError } from '../cutPlan';
+import { buildCutPlan, lowFpsSlotIds, MissingMusicError } from '../cutPlan';
 import type { Clip, Slot, VideoRecipe } from '../types';
 
 function slot(id: string, position: number, lengthSec: number): Slot {
   return { id, recipeId: 'r1', position, cardId: `card-${id}`, lengthSec };
 }
 
-function clip(id: string, slotId: string, durationSec: number, chosen = true): Clip {
+function clip(id: string, slotId: string, durationSec: number, chosen = true, fps = 30): Clip {
   return {
     id, tripId: 't1', slotId, uri: `file:///${id}.mp4`, durationSec, width: 1080, height: 1920,
-    fps: 30, source: 'camera', chosen, createdAt: 0,
+    fps, source: 'camera', chosen, createdAt: 0,
   };
 }
 
@@ -71,5 +71,21 @@ describe('buildCutPlan', () => {
 
   it('throws MissingMusicError for music without a file', () => {
     expect(() => buildCutPlan(recipe, full, { audio: 'music' })).toThrow(MissingMusicError);
+  });
+});
+
+describe('lowFpsSlotIds', () => {
+  it('lists slots, in position order, whose chosen clip is under 29.5 fps', () => {
+    const clips = [
+      clip('c1', 's1', 5, true, 24),
+      clip('c2', 's2', 5, true, 29.97),
+      clip('c3', 's3', 5, true, 25),
+      clip('old', 's2', 5, false, 15),
+    ];
+    expect(lowFpsSlotIds(recipe, clips)).toEqual(['s1', 's3']);
+  });
+
+  it('ignores slots without a chosen clip and 60 fps sources', () => {
+    expect(lowFpsSlotIds(recipe, [clip('c1', 's1', 5, true, 60)])).toEqual([]);
   });
 });
