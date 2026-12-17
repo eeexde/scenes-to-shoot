@@ -102,7 +102,7 @@ function TripEditor({ isNew, data }: { isNew: boolean; data: Loaded }) {
               cards={data.cards}
               clips={data.clips[rid] ?? []}
               onPressSlot={(s: Slot) =>
-                router.push({ pathname: '/card/[id]', params: { id: s.cardId, tripId: trip.id, slotId: s.id } } as never)
+                router.push({ pathname: '/card/[id]', params: { id: s.cardId, tripId: trip.id, slotId: s.id } })
               }
             />
           </View>

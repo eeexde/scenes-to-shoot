@@ -25,3 +25,9 @@
 - [ ] Recipes > New recipe > From CapCut template: link, 3 slots (2,1,3), assign existing/blank cards, Save; blank cards appear as drafts in Cards.
 - [ ] Trips > New trip: name + dates, Save; add/remove recipes; each recipe shows "done/total" badge; works in airplane mode.
 - [ ] Tapping a slot in a trip opens /card/<id>?tripId&slotId (route lands in Task 7).
+
+## Task 7: Card view
+- [ ] Online: Instagram, TikTok, YouTube Shorts and Facebook reel cards render the embed in the WebView.
+- [ ] Airplane mode: card shows the saved screenshot (or "No screenshot saved" for drafts) and no WebView.
+- [ ] Embed that is slow or blocked swaps to the screenshot after about 8 s.
+- [ ] "Open in app" opens the reel link in the platform app/browser.
