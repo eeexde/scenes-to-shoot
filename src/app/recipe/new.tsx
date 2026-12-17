@@ -8,13 +8,14 @@ import { getDb } from '@/db/instance';
 import { saveRecipe } from '@/db/recipes';
 import type { ShotCard, VideoRecipe } from '@/domain/types';
 import { RecipeNewForm } from '@/ui/RecipeNewForm';
+import { LoadError } from '@/ui/LoadError';
 import { useLoad } from '@/ui/useLoad';
 
 const loadCards = (db: Db) => listCards(db);
 
 export default function NewRecipeScreen() {
   const router = useRouter();
-  const { data: cards } = useLoad(loadCards);
+  const { data: cards, error, reload } = useLoad(loadCards);
   const [saving, setSaving] = useState(false);
 
   const onSave = async (recipe: VideoRecipe, newCards: ShotCard[]) => {
@@ -30,6 +31,7 @@ export default function NewRecipeScreen() {
     }
   };
 
+  if (error) return <LoadError error={error} onRetry={reload} />;
   if (!cards) return <ActivityIndicator style={{ margin: 24 }} />;
   return (
     <>

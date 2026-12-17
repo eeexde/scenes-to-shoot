@@ -12,6 +12,7 @@ import { newId } from '@/domain/id';
 import { progress } from '@/domain/recipe';
 import type { Clip, ShotCard, Slot, Trip, VideoRecipe } from '@/domain/types';
 import { SlotList } from '@/ui/SlotList';
+import { LoadError } from '@/ui/LoadError';
 import { useLoad } from '@/ui/useLoad';
 
 interface Loaded {
@@ -32,8 +33,9 @@ export default function TripScreen() {
     if (trip) for (const rid of trip.recipeIds) clips[rid] = await clipsFor(db, trip.id, rid);
     return { trip, recipes, cards, clips };
   }, [id, isNew]);
-  const { data } = useLoad(load);
+  const { data, error, reload } = useLoad(load);
 
+  if (error) return <LoadError error={error} onRetry={reload} />;
   if (!data) return <ActivityIndicator style={{ margin: 24 }} />;
   if (!isNew && !data.trip) return <Text style={{ margin: 24 }}>Trip not found.</Text>;
   return <TripEditor key={id} isNew={isNew} data={data} />;

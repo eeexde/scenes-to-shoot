@@ -3,12 +3,14 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from '
 
 import type { Db } from '@/db/db';
 import { listCards } from '@/db/cards';
+import { LoadError } from '@/ui/LoadError';
 import { useLoad } from '@/ui/useLoad';
 
 const loadCards = (db: Db) => listCards(db);
 
 export default function CardsTab() {
-  const { data: cards } = useLoad(loadCards);
+  const { data: cards, error, reload } = useLoad(loadCards);
+  if (error) return <LoadError error={error} onRetry={reload} />;
   if (!cards) return <ActivityIndicator style={styles.pad} />;
   return (
     <View style={styles.flex}>

@@ -2,10 +2,12 @@ import { Link } from 'expo-router';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { listTrips } from '@/db/trips';
+import { LoadError } from '@/ui/LoadError';
 import { useLoad } from '@/ui/useLoad';
 
 export default function TripsTab() {
-  const { data: trips } = useLoad(listTrips);
+  const { data: trips, error, reload } = useLoad(listTrips);
+  if (error) return <LoadError error={error} onRetry={reload} />;
   if (!trips) return <ActivityIndicator style={styles.pad} />;
   return (
     <View style={styles.flex}>

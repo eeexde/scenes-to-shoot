@@ -6,14 +6,16 @@ import type { Db } from '@/db/db';
 import { listCards } from '@/db/cards';
 import { getRecipe } from '@/db/recipes';
 import { SlotList } from '@/ui/SlotList';
+import { LoadError } from '@/ui/LoadError';
 import { useLoad } from '@/ui/useLoad';
 
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const load = useCallback(async (db: Db) => ({ recipe: await getRecipe(db, id), cards: await listCards(db) }), [id]);
-  const { data } = useLoad(load);
+  const { data, error, reload } = useLoad(load);
 
+  if (error) return <LoadError error={error} onRetry={reload} />;
   if (!data) return <ActivityIndicator style={{ margin: 24 }} />;
   const { recipe, cards } = data;
   if (!recipe) return <Text style={{ margin: 24 }}>Recipe not found.</Text>;

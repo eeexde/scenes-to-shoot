@@ -3,10 +3,12 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from '
 
 import { listRecipes } from '@/db/recipes';
 import { totalLength } from '@/domain/recipe';
+import { LoadError } from '@/ui/LoadError';
 import { useLoad } from '@/ui/useLoad';
 
 export default function RecipesTab() {
-  const { data: recipes } = useLoad(listRecipes);
+  const { data: recipes, error, reload } = useLoad(listRecipes);
+  if (error) return <LoadError error={error} onRetry={reload} />;
   if (!recipes) return <ActivityIndicator style={styles.pad} />;
   return (
     <View style={styles.flex}>
