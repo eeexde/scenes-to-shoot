@@ -9,3 +9,11 @@
 - [ ] Apply migrations 0001_usage.sql and 0002_usage_atomic.sql.
 - [ ] `supabase secrets set ANTHROPIC_API_KEY=...`, then `supabase functions deploy draft-card`.
 - [ ] Optional: `supabase secrets set DAILY_GLOBAL_LIMIT=...` (default 100 drafts/day across all users).
+
+## Task 5: save flow
+- [ ] Build a dev client (`npx expo run:android`), then share a screenshot from Instagram to "Scenes to Shoot": confirm save screen opens, spinner shows, and a drafted card appears in under 15 s.
+- [ ] Share a reel link/text from Instagram: confirm the link fills the link field and remaining text becomes the caption.
+- [ ] Share 2-3 images at once (SEND_MULTIPLE) and confirm all are imported (max 3).
+- [ ] In-app: open /save, add 1-3 screenshots from the gallery, tap Draft card, edit, Save.
+- [ ] Open /card/<id>/edit for a saved card, change steps (add, reorder, remove), Save, and confirm the changes persist.
+- [ ] Confirm imported screenshots land in documentDirectory/screens as JPEG with long edge <= 1440.
