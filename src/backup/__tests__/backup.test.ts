@@ -172,6 +172,7 @@ describe('backup', () => {
     ['bad lens', { 'data.json': goodData({ cards: [card({ lens: 'zoom' as never })] }) }],
     ['bad slot', { 'data.json': goodData({ recipes: [{ id: 'r', title: 't', slots: [{ id: 1 }] }] }) }],
     ['bad trip', { 'data.json': goodData({ trips: [{ id: 't', name: 'n', recipeIds: 'r' }] }) }],
+    ['non-http card link', { 'data.json': goodData({ cards: [card({ link: 'intent://evil' })] }) }],
     ['unsafe screenshot path', { 'data.json': goodData({ cards: [card({ screenshots: ['screens/../x.jpg'] })] }) }],
     ['trip with unknown recipe', { 'data.json': goodData({ trips: [{ id: 't', name: 'n', recipeIds: ['nope'] }] }) }],
   ])('rejects %s with InvalidBackupError', async (_n, entries) => {
@@ -229,7 +230,7 @@ describe('backup', () => {
     const { run } = await importBytes(db, zip, ctx);
     await expect(run()).rejects.toThrow('disk full');
     expect(ctx.files.has(DOC + 's1.jpg')).toBe(false);
-    expect(ctx.files.has(DOC + 'old.jpg')).toBe(true);
+    expect([...(ctx.files.get(DOC + 'old.jpg') as Uint8Array)]).toEqual([0]);
     expect(await listCards(db)).toEqual([]);
   });
 

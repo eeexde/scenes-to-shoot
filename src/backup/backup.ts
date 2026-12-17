@@ -124,6 +124,8 @@ const isStr = (v: unknown): v is string => typeof v === 'string';
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isStrArr = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr);
 const optStr = (v: unknown) => v === undefined || v === null || isStr(v);
+// Links are later passed to Linking.openURL, so only web URLs are accepted from an untrusted file.
+const optUrl = (v: unknown) => v === undefined || v === null || (isStr(v) && /^https?:\/\//i.test(v));
 const LENSES = ['ultrawide', 'main', 'tele'];
 const LIGHTS = ['golden', 'midday', 'blue', 'night', 'any'];
 const PLATFORMS = ['instagram', 'tiktok', 'youtube', 'facebook', 'other'];
@@ -138,7 +140,7 @@ function parseCard(v: unknown): ShotCard {
     !isStr(v.id) || !isStr(v.title) || !isStr(v.description) || !isStrArr(v.steps) ||
     !LENSES.includes(v.lens as string) || !isStr(v.angle) || !isStr(v.move) ||
     !LIGHTS.includes(v.light as string) || !isNum(v.lengthSec) || !isStrArr(v.tags) ||
-    !isStrArr(v.screenshots) || !optStr(v.link) || !optStr(v.creator) ||
+    !isStrArr(v.screenshots) || !optUrl(v.link) || !optStr(v.creator) ||
     !(v.platform == null || PLATFORMS.includes(v.platform as string)) ||
     typeof v.isDraft !== 'boolean' || typeof v.isStarter !== 'boolean' || !isNum(v.createdAt)
   ) {
@@ -158,7 +160,7 @@ function parseCard(v: unknown): ShotCard {
 }
 
 function parseRecipe(v: unknown): VideoRecipe {
-  if (!isObj(v) || !isStr(v.id) || !isStr(v.title) || !optStr(v.templateLink) || !Array.isArray(v.slots)) {
+  if (!isObj(v) || !isStr(v.id) || !isStr(v.title) || !optUrl(v.templateLink) || !Array.isArray(v.slots)) {
     return bad('recipe is malformed');
   }
   const id = v.id;
@@ -260,7 +262,9 @@ export async function importBackup(
         const uris = await Promise.all(names.map((n) => deps.screenshotUri(n)));
         await upsertCard(db, { ...c, screenshots: uris });
         for (const n of names) {
-          if (!(await deps.screenshotExists(n))) created.push(n);
+          // Never clobber an existing local file with untrusted bytes.
+          if (await deps.screenshotExists(n)) continue;
+          created.push(n);
           await deps.writeScreenshot(n, available.get(`screens/${n}`) as Uint8Array);
         }
         cards += 1;
