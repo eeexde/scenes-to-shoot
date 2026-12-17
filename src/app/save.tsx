@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Stack, useRouter } from 'expo-router';
 import { useShareIntentContext } from 'expo-share-intent';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { draftCard } from '@/ai/draftCard';
@@ -9,66 +9,33 @@ import { saveCard } from '@/db/cards';
 import { getDb } from '@/db/instance';
 import type { ShotCard } from '@/domain/types';
 import { importScreenshot } from '@/media/screenshots';
-import { parseSharedText } from '@/share/parseShared';
+import { MAX_SHOTS, useSaveFlow, type SaveFlowDeps } from '@/share/useSaveFlow';
 import { CardForm } from '@/ui/CardForm';
 
-const MAX_SHOTS = 3;
-
-type Phase = 'collect' | 'drafting' | 'edit';
+const deps: SaveFlowDeps = {
+  importScreenshot,
+  draftCard,
+  async pickImages(limit) {
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsMultipleSelection: true,
+      selectionLimit: limit,
+    });
+    return res.canceled ? [] : res.assets.map((a) => a.uri);
+  },
+  onError: (title, e) => Alert.alert(title, String(e)),
+};
 
 export default function SaveScreen() {
   const router = useRouter();
   const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntentContext();
-  const [phase, setPhase] = useState<Phase>('collect');
-  const [screenshots, setScreenshots] = useState<string[]>([]);
-  const [link, setLink] = useState('');
-  const [caption, setCaption] = useState('');
-  const [card, setCard] = useState<ShotCard>();
+  const { phase, screenshots, link, setLink, caption, setCaption, card, pick, draft } = useSaveFlow({
+    hasShareIntent,
+    shareIntent,
+    resetShareIntent,
+    deps,
+  });
   const [saving, setSaving] = useState(false);
-  const consumed = useRef(false);
-
-  const runDraft = async (input: { screenshots: string[]; link?: string; caption?: string }) => {
-    setPhase('drafting');
-    setCard(await draftCard(input)); // always resolves (offline fallback inside)
-    setPhase('edit');
-  };
-
-  // Consume an incoming share intent once: import images, parse text, then draft.
-  useEffect(() => {
-    if (!hasShareIntent || consumed.current) return;
-    consumed.current = true;
-    (async () => {
-      setPhase('drafting');
-      try {
-        const files = (shareIntent.files ?? []).filter((f) => f.mimeType?.startsWith('image/')).slice(0, MAX_SHOTS);
-        const shots: string[] = [];
-        for (const f of files) shots.push(await importScreenshot(f.path));
-        const parsed = parseSharedText(shareIntent.text ?? shareIntent.webUrl ?? '');
-        setScreenshots(shots);
-        setLink(parsed.link ?? '');
-        setCaption(parsed.caption ?? '');
-        resetShareIntent();
-        await runDraft({ screenshots: shots, ...parsed });
-      } catch (e) {
-        Alert.alert('Could not read the shared item', String(e));
-        resetShareIntent();
-        setPhase('collect');
-      }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasShareIntent]);
-
-  const pick = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsMultipleSelection: true,
-      selectionLimit: MAX_SHOTS - screenshots.length,
-    });
-    if (res.canceled) return;
-    const added: string[] = [];
-    for (const a of res.assets.slice(0, MAX_SHOTS - screenshots.length)) added.push(await importScreenshot(a.uri));
-    setScreenshots((s) => [...s, ...added].slice(0, MAX_SHOTS));
-  };
 
   const onSave = async (c: ShotCard) => {
     setSaving(true);
@@ -117,7 +84,7 @@ export default function SaveScreen() {
       <Pressable
         accessibilityRole="button"
         disabled={!canDraft}
-        onPress={() => runDraft({ screenshots, link: link.trim() || undefined, caption: caption.trim() || undefined })}
+        onPress={draft}
         style={[styles.btn, styles.primary, !canDraft && styles.off]}
       >
         <Text style={styles.primaryText}>Draft card</Text>
