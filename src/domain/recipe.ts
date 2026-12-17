@@ -27,3 +27,8 @@ export function isComplete(r: VideoRecipe, clips: Clip[]): boolean {
 export function recordLimitSec(slot: Slot): number {
   return slot.lengthSec + RECORD_BUFFER_SEC;
 }
+
+/** A video can be made once at least one slot has a chosen clip (an empty recipe cannot). */
+export function canMakeVideo(r: VideoRecipe, clips: Clip[]): boolean {
+  return progress(r, clips).done > 0;
+}

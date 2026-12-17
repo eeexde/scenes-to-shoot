@@ -60,7 +60,8 @@
         {
           "photosPermission": "Allow Scenes to Shoot to import videos from your gallery."
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,

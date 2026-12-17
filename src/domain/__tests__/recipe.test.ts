@@ -1,5 +1,5 @@
 import type { Clip, Slot, VideoRecipe } from '../types';
-import { isComplete, progress, recordLimitSec, RECORD_BUFFER_SEC, totalLength } from '../recipe';
+import { canMakeVideo, isComplete, progress, recordLimitSec, RECORD_BUFFER_SEC, totalLength } from '../recipe';
 
 function slot(id: string, position: number, lengthSec: number): Slot {
   return { id, recipeId: 'r1', position, cardId: `card-${id}`, lengthSec };
@@ -98,5 +98,14 @@ describe('recordLimitSec', () => {
   it('is slot length plus the record buffer', () => {
     expect(RECORD_BUFFER_SEC).toBe(1.5);
     expect(recordLimitSec(slot('s', 1, 4))).toBe(5.5);
+  });
+});
+
+describe('canMakeVideo', () => {
+  it('needs at least one slot with a chosen clip', () => {
+    expect(canMakeVideo({ ...recipe, slots: [] }, [])).toBe(false);
+    expect(canMakeVideo(recipe, [])).toBe(false);
+    expect(canMakeVideo(recipe, [clip('c1', 's1', false)])).toBe(false);
+    expect(canMakeVideo(recipe, [clip('c1', 's1', true)])).toBe(true);
   });
 });

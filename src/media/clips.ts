@@ -7,6 +7,17 @@ import { probeVideo, type ProbeResult } from './probe';
 
 export const ALBUM_NAME = 'Scenes to Shoot';
 
+/** Copies a video file into the "Scenes to Shoot" camera-roll album; returns the asset id. */
+export async function saveVideoToAlbum(uri: string): Promise<string> {
+  const { Album, Asset, requestPermissionsAsync } = await import('expo-media-library');
+  const perm = await requestPermissionsAsync(false, ['video']);
+  if (!perm.granted) throw new Error('Media library permission denied');
+  const album = await Album.get(ALBUM_NAME);
+  const asset = await Asset.create(uri, album ?? undefined);
+  if (!album) await Album.create(ALBUM_NAME, [asset]);
+  return asset.id;
+}
+
 export interface KeepClipArgs {
   tripId: string;
   slotId: string;
@@ -54,15 +65,7 @@ const defaultDeps: ClipDeps = {
     if (f.exists) f.delete();
   },
   probe: probeVideo,
-  async saveToAlbum(uri) {
-    const { Album, Asset, requestPermissionsAsync } = await import('expo-media-library');
-    const perm = await requestPermissionsAsync(false, ['video']);
-    if (!perm.granted) throw new Error('Media library permission denied');
-    const album = await Album.get(ALBUM_NAME);
-    const asset = await Asset.create(uri, album ?? undefined);
-    if (!album) await Album.create(ALBUM_NAME, [asset]);
-    return asset.id;
-  },
+  saveToAlbum: saveVideoToAlbum,
   log: (msg, err) => console.warn(msg, err),
 };
 

@@ -9,7 +9,7 @@ import { getDb } from '@/db/instance';
 import { listRecipes } from '@/db/recipes';
 import { getTrip, saveTrip } from '@/db/trips';
 import { newId } from '@/domain/id';
-import { progress } from '@/domain/recipe';
+import { canMakeVideo, progress } from '@/domain/recipe';
 import type { Clip, ShotCard, Slot, Trip, VideoRecipe } from '@/domain/types';
 import { SlotList } from '@/ui/SlotList';
 import { LoadError } from '@/ui/LoadError';
@@ -88,6 +88,8 @@ function TripEditor({ isNew, data }: { isNew: boolean; data: Loaded }) {
         const recipe = recipeById.get(rid);
         if (!recipe) return null;
         const p = progress(recipe, data.clips[rid] ?? []);
+        // Clips only exist on a saved trip; an empty recipe or no chosen clip has nothing to cut.
+        const canMake = !isNew && canMakeVideo(recipe, data.clips[rid] ?? []);
         return (
           <View key={rid} style={styles.recipe}>
             <View style={styles.row}>
@@ -105,6 +107,16 @@ function TripEditor({ isNew, data }: { isNew: boolean; data: Loaded }) {
                 router.push({ pathname: '/card/[id]', params: { id: s.cardId, tripId: trip.id, slotId: s.id } })
               }
             />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Make video for ${recipe.title}`}
+              accessibilityState={{ disabled: !canMake }}
+              disabled={!canMake}
+              onPress={() => router.push({ pathname: '/recipe/[id]/make', params: { id: rid, tripId: trip.id } })}
+              style={[styles.btn, !canMake && styles.off]}
+            >
+              <Text>Make video</Text>
+            </Pressable>
           </View>
         );
       })}

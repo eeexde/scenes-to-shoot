@@ -52,3 +52,19 @@
 - [ ] Leaving the screen mid-recording discards the take without a crash.
 - [ ] After Keep, a camera take's cache file is deleted; a gallery-imported source is NOT deleted from the gallery.
 
+
+## Task 9: rough cut (Make video)
+- [ ] Dev client rebuild required (`npx expo run:android`): adds Media3 Transformer 1.9.1 to the rough-cut module, plus expo-video and expo-document-picker.
+- [ ] Trip > recipe row: "Make video" is disabled for an empty recipe and when no slot has a chosen clip; enabled once one shot is kept.
+- [ ] With 6 slots and some missing: screen shows "N of 6 shots missing, make anyway?" and the missing slots are listed as skipped.
+- [ ] Render 6 clips including one 4K 60 fps landscape gallery clip: output is a 1080x1920 30 fps H.264/AAC MP4. Check with `ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,avg_frame_rate -of compact out.mp4`.
+- [ ] Each slot's length in the output is within ±0.1 s (check cut points with `ffprobe -show_frames` or by scrubbing; total duration = sum of slot lengths, shorter clips contribute their full length).
+- [ ] The landscape clip is center-cropped (not letterboxed or stretched).
+- [ ] In-point stepper: moving a slot's start by +0.5 s visibly shifts that shot in the output.
+- [ ] Audio Original: each clip keeps its own sound; a clip with no audio track renders as silence (no failure).
+- [ ] Audio Music: pick an audio file; music replaces all clip audio, loops if shorter than the video, and is cut at the video's end. Make is disabled until a file is picked.
+- [ ] Progress bar advances during the render; then a looping preview plays and "Saved to gallery" shows; the video is in the "Scenes to Shoot" album.
+- [ ] Deny media-library permission: render still completes and the screen shows "Video made, but not saved to gallery: ...".
+- [ ] A corrupt/missing clip file shows a readable "Render failed (ERROR_CODE_...)" message instead of crashing.
+- [ ] HDR (10-bit) clips recorded on the S26 Ultra render with normal SDR colors (tone-mapped).
+- [ ] Airplane mode: Make video works offline.

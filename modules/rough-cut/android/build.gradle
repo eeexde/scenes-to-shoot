@@ -13,3 +13,13 @@ android {
     versionName "1.0.0"
   }
 }
+
+dependencies {
+  // Pinned to the Media3 version expo-video 58 uses, so Gradle resolves one Media3 version app-wide.
+  def media3Version = "1.9.1"
+  implementation "androidx.media3:media3-transformer:${media3Version}"
+  implementation "androidx.media3:media3-effect:${media3Version}"
+  implementation "androidx.media3:media3-common:${media3Version}"
+
+  testImplementation "junit:junit:4.13.2"
+}
