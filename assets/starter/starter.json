@@ -8,7 +8,7 @@
         "Stand back far enough to fit the whole scene.",
         "Switch to the 0.6x lens.",
         "Hold the phone vertical at chest height.",
-        "Tap the horizon area to lock focus and exposure.",
+        "Keep the horizon level and the sky to about half the frame.",
         "Tap record, keep still, and count to three."
       ],
       "lens": "ultrawide",
@@ -49,7 +49,7 @@
       "steps": [
         "Find one small detail that stands out.",
         "Move in until it fills most of the frame.",
-        "Tap it to lock focus.",
+        "Hold the phone still for a second so the image settles.",
         "Rest your elbows on your body or a surface.",
         "Record and hold still for two seconds."
       ],
@@ -71,7 +71,7 @@
         "Switch to the 3x lens.",
         "Pick a distant subject with layers behind it.",
         "Brace the phone against a wall, rail or both elbows.",
-        "Tap the subject to lock focus.",
+        "Keep the subject in the middle of the frame.",
         "Record and hold steady for three seconds."
       ],
       "lens": "tele",
@@ -154,7 +154,7 @@
       "steps": [
         "Wait for golden hour, shortly after sunrise or before sunset.",
         "Point toward the sun with a subject between you and it.",
-        "Tap the bright sky to expose for the light.",
+        "Keep part of the sun hidden behind the subject so the glare stays soft.",
         "Let part of the sun peek behind the subject.",
         "Record and hold steady for three seconds."
       ],
@@ -173,9 +173,10 @@
       "title": "Water in motion",
       "description": "Close on moving water to show its energy. Waves, streams and splashes all work.",
       "steps": [
-        "Switch to the 3x lens and step back from the water.",
+        "Switch to the 3x lens.",
+        "Step back from the water.",
         "Frame a small patch where the water flows.",
-        "Tap to lock focus on the surface.",
+        "Hold the phone still for a second so the image settles.",
         "Brace your elbows and stay dry.",
         "Record for two seconds while the water moves."
       ],
@@ -214,7 +215,7 @@
     {
       "id": "starter-card-walk-away",
       "title": "Walking away from camera",
-      "description": "Film someone walking away in the distance, so the viewer follows them in. Use a friend, or just follow your own travel buddy.",
+      "description": "Film someone walking away in the distance, so the viewer follows them in. Ask a friend or travel buddy to walk ahead of you.",
       "steps": [
         "Ask your subject to walk away at a relaxed pace.",
         "Stay behind them at chest height.",
@@ -281,7 +282,7 @@
       "steps": [
         "Stand where the cooking is visible and safe.",
         "Frame the food and the hands working on it.",
-        "Tap the food to lock focus.",
+        "Keep the steam in the upper half of the frame.",
         "Record and wait for steam or a flip.",
         "Hold two to three seconds and keep clear of the heat."
       ],
@@ -303,7 +304,7 @@
         "Place the plate on a clear surface.",
         "Stand over it and hold the phone flat above it.",
         "Fill the frame with the plate and a bit of the table.",
-        "Tap the dish to lock focus.",
+        "Keep your shadow off the plate.",
         "Record and hold still for two seconds."
       ],
       "lens": "main",
@@ -324,7 +325,7 @@
         "Hold the phone close to the glass to cut reflections.",
         "Cup your hand around the lens if there is glare.",
         "Frame the view with the window edge as a border.",
-        "Tap the outside to lock focus.",
+        "Keep the outside view in the middle of the frame.",
         "Record and hold steady for three seconds."
       ],
       "lens": "main",
@@ -365,9 +366,9 @@
       "description": "Capture glowing signs and street lights after dark. Let the lights be the subject.",
       "steps": [
         "Find a street with colorful lights.",
-        "Turn on night mode in the camera if available.",
+        "Keep the brightest sign out of the center so it does not wash out.",
         "Brace the phone against your body.",
-        "Tap a bright sign to lock exposure.",
+        "Hold the phone still for a second so the lights settle.",
         "Record and hold steady for three seconds."
       ],
       "lens": "main",
@@ -409,8 +410,9 @@
       "steps": [
         "Frame a close subject first.",
         "Switch to the 0.6x lens.",
+        "Check the ground behind you for steps or obstacles.",
         "Start recording.",
-        "Walk backward slowly for three seconds, watching your footing.",
+        "Walk backward slowly for three seconds.",
         "Stop when the whole scene is in the frame."
       ],
       "lens": "ultrawide",

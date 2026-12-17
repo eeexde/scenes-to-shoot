@@ -63,6 +63,15 @@ describe('seedStarters', () => {
     expect(await listRecipes(db)).toHaveLength(10);
   });
 
+  it('starter steps only use features the in-app recorder has', () => {
+    const banned = /focus|exposure|night mode|tap to|tap the/i;
+    for (const c of starter.cards) {
+      expect(c.steps.length).toBeGreaterThanOrEqual(3);
+      expect(c.steps.length).toBeLessThanOrEqual(6);
+      for (const step of c.steps) expect(step).not.toMatch(banned);
+    }
+  });
+
   it('seeds a card without an image with no screenshots', async () => {
     const db = await fresh();
     await seedStarters(db, { ...deps, resolveImage: async () => undefined });
