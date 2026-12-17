@@ -44,4 +44,13 @@ describe('CardForm', () => {
     expect(saved.isDraft).toBe(false);
     expect(saved.title).toBe('Drone reveal');
   });
+
+  it('keeps an untitled placeholder draft unsaveable until the user types a title', async () => {
+    const onSave = jest.fn();
+    await render(<CardForm initial={{ ...base, title: 'Untitled draft', isDraft: true }} onSave={onSave} />);
+    expect(screen.getByLabelText('Save card')).toBeDisabled();
+    await fireEvent.changeText(screen.getByLabelText('Title'), 'Real');
+    await fireEvent.press(screen.getByLabelText('Save card'));
+    expect(onSave.mock.calls[0][0]).toMatchObject({ id: 'c1', title: 'Real', isDraft: false });
+  });
 });

@@ -51,7 +51,8 @@ export async function exportForCapcut(
   titles: ReadonlyMap<string, string>,
   deps: ExportDeps = defaultDeps,
 ): Promise<ExportResult> {
-  const album = `Scenes to Shoot – ${tripName} – ${recipe.title}`;
+  const safe = (n: string) => n.replace(/[/\\]/g, '-');
+  const album = `Scenes to Shoot – ${safe(tripName)} – ${safe(recipe.title)}`;
   const chosen = new Map(clips.filter((c) => c.chosen).map((c) => [c.slotId, c]));
   const ordered = [...recipe.slots].sort((a, b) => a.position - b.position);
   let exported = 0;

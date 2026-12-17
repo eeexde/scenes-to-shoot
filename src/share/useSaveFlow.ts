@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { DraftInput } from '../ai/draftCard';
 import type { ShotCard } from '../domain/types';
+import { UNTITLED_DRAFT } from '../domain/untitled';
 import { parseSharedText } from './parseShared';
 
 export const MAX_SHOTS = 3;
@@ -23,6 +24,8 @@ export interface SaveFlowDeps {
   draftCard: (input: DraftInput) => Promise<ShotCard>;
   /** Returns picked image URIs (empty when cancelled). */
   pickImages: (limit: number) => Promise<string[]>;
+  /** Persists the card (insert or update by id). */
+  persistCard: (card: ShotCard) => Promise<void>;
   onError: (title: string, e: unknown) => void;
 }
 
@@ -50,7 +53,15 @@ export function useSaveFlow({ hasShareIntent, shareIntent, resetShareIntent, dep
   const runDraft = useCallback(async (input: DraftInput) => {
     setPhase('drafting');
     try {
-      setCard(await depsRef.current.draftCard(input));
+      const drafted = await depsRef.current.draftCard(input);
+      // Persist right away so backing out or a second share never loses the draft or its screenshots.
+      const persisted = drafted.title.trim() ? drafted : { ...drafted, title: UNTITLED_DRAFT };
+      try {
+        await depsRef.current.persistCard(persisted);
+      } catch (e) {
+        depsRef.current.onError('Could not save the draft', e);
+      }
+      setCard(persisted);
       setPhase('edit');
     } catch (e) {
       depsRef.current.onError('Could not draft the card', e);

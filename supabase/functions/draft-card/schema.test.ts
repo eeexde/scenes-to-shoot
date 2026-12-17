@@ -1,4 +1,4 @@
-import { validateDraft } from './schema';
+import { parseGlobalLimit, validateDraft } from './schema';
 
 const base = {
   title: 'Sunrise over the pier',
@@ -38,5 +38,15 @@ describe('validateDraft', () => {
   it('fills missing tags with []', () => {
     const { tags: _t, ...noTags } = base;
     expect(validateDraft(noTags)!.tags).toEqual([]);
+  });
+});
+
+describe('parseGlobalLimit', () => {
+  it('defaults to 100 when unset, blank or invalid', () => {
+    for (const v of [undefined, null, '', '  ', 'abc', '-5', '1.5', 'NaN']) expect(parseGlobalLimit(v)).toBe(100);
+  });
+  it('honours 0 (disables drafting) and positive values', () => {
+    expect(parseGlobalLimit('0')).toBe(0);
+    expect(parseGlobalLimit('250')).toBe(250);
   });
 });

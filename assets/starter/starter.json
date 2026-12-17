@@ -66,7 +66,7 @@
     {
       "id": "starter-card-tele-compression",
       "title": "Telephoto compression",
-      "description": "Zoom in on a faraway subject so layers stack up and look close together. Great for mountains, boats and rooftops.",
+      "description": "Use the 3x lens on a faraway subject so layers stack up and look close together. Great for mountains, boats and rooftops.",
       "steps": [
         "Switch to the 3x lens.",
         "Pick a distant subject with layers behind it.",
@@ -154,8 +154,7 @@
       "steps": [
         "Wait for golden hour, shortly after sunrise or before sunset.",
         "Point toward the sun with a subject between you and it.",
-        "Keep part of the sun hidden behind the subject so the glare stays soft.",
-        "Let part of the sun peek behind the subject.",
+        "Let just a sliver of the sun peek out behind the subject so the glare stays soft.",
         "Record and hold steady for three seconds."
       ],
       "lens": "main",

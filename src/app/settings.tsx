@@ -53,7 +53,7 @@ export default function Settings() {
       <Pressable accessibilityRole="button" disabled={busy} onPress={doImport} style={styles.btn}>
         <Text style={styles.btnText}>Import backup</Text>
       </Pressable>
-      <Text>Importing adds new items, keeps the newer version of a card, and replaces recipes and trips that share an id.</Text>
+      <Text>Importing adds new items, for a card that exists on both sides keeps the one created most recently (your current card wins on a tie; edits are not compared), and replaces recipes and trips that share an id.</Text>
       {busy && <ActivityIndicator />}
       {message && <Text accessibilityRole="alert">{message}</Text>}
     </View>

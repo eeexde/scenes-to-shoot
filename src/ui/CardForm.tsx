@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import type { Lens, Light, ShotCard } from '../domain/types';
+import { UNTITLED_DRAFT } from '../domain/untitled';
 
 const LENSES: { value: Lens; label: string }[] = [
   { value: 'ultrawide', label: '0.6x' },
@@ -17,7 +18,7 @@ interface Props {
 }
 
 export function CardForm({ initial, onSave, saving }: Props) {
-  const [title, setTitle] = useState(initial.title);
+  const [title, setTitle] = useState(initial.isDraft && initial.title === UNTITLED_DRAFT ? '' : initial.title);
   const [description, setDescription] = useState(initial.description);
   const [steps, setSteps] = useState(initial.steps);
   const [lens, setLens] = useState(initial.lens);

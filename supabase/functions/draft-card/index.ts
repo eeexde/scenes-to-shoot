@@ -3,7 +3,7 @@
 // Secret: ANTHROPIC_API_KEY (supabase secrets set ...). SUPABASE_URL and
 // SUPABASE_SERVICE_ROLE_KEY are injected by the platform.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { LENSES, LIGHTS, validateDraft } from './schema.ts';
+import { LENSES, LIGHTS, parseGlobalLimit, validateDraft } from './schema.ts';
 
 declare const Deno: {
   env: { get(k: string): string | undefined };
@@ -87,7 +87,9 @@ Deno.serve(async (req) => {
 
   // Atomic daily caps (per user + global). Fail closed on any DB error.
   const day = new Date().toISOString().slice(0, 10);
-  const globalLimit = Number(Deno.env.get('DAILY_GLOBAL_LIMIT') ?? '100') || 100;
+  const globalLimit = parseGlobalLimit(Deno.env.get('DAILY_GLOBAL_LIMIT'));
+  // 0 disables drafting; the RPC would still admit the first insert of the day, so reject up front.
+  if (globalLimit === 0) return json({ error: 'limit' });
   const { data: allowed, error: quotaErr } = await admin.rpc('consume_draft_quota', {
     p_user: userId,
     p_day: day,

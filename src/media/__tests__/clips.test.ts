@@ -4,7 +4,7 @@ import { migrate } from '../../db/migrate';
 import { saveRecipe } from '../../db/recipes';
 import { saveTrip } from '../../db/trips';
 import { makeTestDb } from '../../test/sqliteAdapter';
-import { keepClip, type ClipDeps } from '../clips';
+import { discardCachedFile, keepClip, type ClipDeps } from '../clips';
 
 let db: Db;
 let n: number;
@@ -55,6 +55,7 @@ describe('keepClip', () => {
       id: 'clip1', uri: 'file:///docs/clips/clip1.mp4', durationSec: 4.2, width: 1080, height: 1920,
       fps: 29.97, source: 'camera', chosen: true, albumAssetId: 'asset-1',
     });
+    expect(c.albumSaved).toBe(true);
     expect(deps.copies).toEqual([{ from: 'file:///cache/a.mp4', to: 'clip1.mp4' }]);
     expect(deps.albumCalls).toEqual(['file:///docs/clips/clip1.mp4']);
     const [row] = await clipsFor(db, 't1', 'r1');
@@ -74,6 +75,7 @@ describe('keepClip', () => {
     };
     const c = await keepClip(args, deps);
     expect(c.albumAssetId).toBeUndefined();
+    expect(c.albumSaved).toBe(false);
     expect(deps.log).toHaveBeenCalled();
     const [row] = await clipsFor(db, 't1', 'r1');
     expect(row).toMatchObject({ id: 'clip1', chosen: true });
@@ -139,5 +141,15 @@ describe('keepClip', () => {
     await keepClip({ ...args, uri: 'file:///storage/emulated/0/DCIM/clip.mp4', source: 'gallery' }, deps);
     expect(deps.removed).toEqual([]);
     expect(deps.log).toHaveBeenCalledWith(expect.stringContaining('outside cache'), expect.anything());
+  });
+});
+
+describe('discardCachedFile', () => {
+  it('deletes only files inside the cache', async () => {
+    const removed: string[] = [];
+    const d = { isInCache: async (u: string) => u.startsWith('file:///cache/'), removeFile: async (u: string) => { removed.push(u); } };
+    await discardCachedFile('file:///cache/take.mp4', d);
+    await discardCachedFile('file:///docs/keep.mp4', d);
+    expect(removed).toEqual(['file:///cache/take.mp4']);
   });
 });

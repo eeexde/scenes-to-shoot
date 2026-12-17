@@ -15,6 +15,7 @@ import { CardForm } from '@/ui/CardForm';
 const deps: SaveFlowDeps = {
   importScreenshot,
   draftCard,
+  persistCard: async (c) => saveCard(await getDb(), c),
   async pickImages(limit) {
     const res = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],

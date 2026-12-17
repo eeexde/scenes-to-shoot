@@ -1,4 +1,4 @@
-import { addClip, chooseClip } from '../db/clips';
+import { addClip } from '../db/clips';
 import type { Db } from '../db/db';
 import { getDb } from '../db/instance';
 import { newId } from '../domain/id';
@@ -24,6 +24,9 @@ export interface KeepClipArgs {
   uri: string;
   source: Clip['source'];
 }
+
+/** The stored clip plus whether the camera-roll album copy succeeded. */
+export type KeptClip = Clip & { albumSaved: boolean };
 
 export interface ClipDeps {
   db: () => Promise<Db>;
@@ -75,7 +78,7 @@ const defaultDeps: ClipDeps = {
  * the asset id (an album failure is logged and never loses the clip). The source file is only
  * deleted (only when inside the app cache) after the row exists, so a failed Keep can be retried with the same `uri`.
  */
-export async function keepClip(args: KeepClipArgs, deps: ClipDeps = defaultDeps): Promise<Clip> {
+export async function keepClip(args: KeepClipArgs, deps: ClipDeps = defaultDeps): Promise<KeptClip> {
   const id = deps.newId();
   const meta = await deps.probe(args.uri);
   const uri = await deps.copyToClips(args.uri, `${id}.mp4`);
@@ -91,10 +94,12 @@ export async function keepClip(args: KeepClipArgs, deps: ClipDeps = defaultDeps)
     await deps.removeFile(uri).catch((err) => deps.log('Cleanup of copied clip failed', err));
     throw e;
   }
+  let albumSaved = false;
   try {
     const albumAssetId = await deps.saveToAlbum(uri);
     await db.run('UPDATE clips SET album_asset_id = ? WHERE id = ?', [albumAssetId, id]);
     clip.albumAssetId = albumAssetId;
+    albumSaved = true;
   } catch (e) {
     deps.log('Album copy failed; clip kept in app storage', e);
   }
@@ -103,5 +108,10 @@ export async function keepClip(args: KeepClipArgs, deps: ClipDeps = defaultDeps)
   } else {
     deps.log('Source outside cache; not deleting', args.uri);
   }
-  return clip;
+  return { ...clip, albumSaved };
+}
+
+/** Deletes a discarded take (e.g. on Retake) when it lives in the app cache; never touches other files. */
+export async function discardCachedFile(uri: string, deps: Pick<ClipDeps, 'isInCache' | 'removeFile'> = defaultDeps): Promise<void> {
+  if (await deps.isInCache(uri)) await deps.removeFile(uri);
 }

@@ -87,3 +87,7 @@
 ## Task 12: Starter recipes
 - [ ] Starter images (optional, not yet generated): generate with nano-banana from `assets/starter/prompts.json` into `assets/starter/img/<cardId>.jpg` (720x1280 JPEG), then run `npm run gen:starter-images`. Until then starter cards seed with no screenshot (text placeholder).
 - [ ] Fresh install shows 10 starter recipes; opening a starter card shows its steps and "No screenshot saved" placeholder.
+
+## Final fix wave
+- [ ] Record a clip with gallery-album permission denied: a toast "Saved in app, but couldn't copy to gallery album" appears and the clip is still kept.
+- [ ] Share a reel in airplane mode: a card titled "Untitled draft" appears in drafts with its screenshot; back out and confirm it persists.

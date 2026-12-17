@@ -40,6 +40,12 @@ describe('exportForCapcut', () => {
     expect(res).toEqual({ exported: 3, total: 3 });
   });
 
+  it('replaces / and \\ in trip and recipe names when building the album name', async () => {
+    const { calls, deps } = makeDeps();
+    await exportForCapcut({ ...recipe, title: 'A/B\\C' }, [clip('s1')], 'Rio/2026', titles, deps);
+    expect(calls).toContain('save file:///cache/01_wide.mp4 @ Scenes to Shoot – Rio-2026 – A-B-C');
+  });
+
   it('skips slots without a chosen clip but keeps slot numbering', async () => {
     const { calls, deps } = makeDeps();
     const res = await exportForCapcut(recipe, [clip('s1'), clip('s2', false)], 'T', titles, deps);

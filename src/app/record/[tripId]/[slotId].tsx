@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, ToastAndroid, View } from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -17,7 +17,7 @@ import type { Db } from '@/db/db';
 import { lensLabel } from '@/domain/lens';
 import { recordLimitSec } from '@/domain/recipe';
 import type { Lens, ShotCard, Slot } from '@/domain/types';
-import { keepClip } from '@/media/clips';
+import { discardCachedFile, keepClip, type KeptClip } from '@/media/clips';
 import { pickLensConfig, toDeviceInfo } from '@/media/lensDevice';
 import { LoadError } from '@/ui/LoadError';
 import { useLoad } from '@/ui/useLoad';
@@ -94,7 +94,7 @@ function Stage({ tripId, slotId, slot, card }: { tripId: string; slotId: string;
   const save = async (uri: string, source: 'camera' | 'gallery') => {
     setPhase('saving');
     try {
-      await keepClip({ tripId, slotId, uri, source });
+      notifyAlbum(await keepClip({ tripId, slotId, uri, source }));
       router.back();
     } catch (e) {
       console.warn('keepClip failed', e);
@@ -155,6 +155,10 @@ function Stage({ tripId, slotId, slot, card }: { tripId: string; slotId: string;
   };
 
   const retake = () => {
+    const discarded = take;
+    if (discarded) {
+      discardCachedFile(discarded).catch((e) => console.warn('Cleanup of discarded take failed', e));
+    }
     setTake(undefined);
     setPhase('ready');
   };
@@ -230,6 +234,10 @@ function Stage({ tripId, slotId, slot, card }: { tripId: string; slotId: string;
   );
 }
 
+function notifyAlbum(kept: KeptClip) {
+  if (!kept.albumSaved) ToastAndroid.show("Saved in app, but couldn't copy to gallery album", ToastAndroid.LONG);
+}
+
 export default function RecordScreen() {
   const { tripId, slotId } = useLocalSearchParams<{ tripId: string; slotId: string }>();
   const router = useRouter();
@@ -259,7 +267,7 @@ export default function RecordScreen() {
       const asset = res.canceled ? undefined : res.assets[0];
       if (!asset) return;
       try {
-        await keepClip({ tripId, slotId, uri: asset.uri, source: 'gallery' });
+        notifyAlbum(await keepClip({ tripId, slotId, uri: asset.uri, source: 'gallery' }));
         router.back();
       } catch (e) {
         console.warn('keepClip failed', e);

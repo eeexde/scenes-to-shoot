@@ -41,3 +41,12 @@ export function validateDraft(raw: unknown): DraftFields | null {
     tags: strList(r.tags, 8),
   };
 }
+
+export const DEFAULT_GLOBAL_LIMIT = 100;
+
+/** Unset, blank or invalid -> 100. 0 is valid and means "reject every draft". */
+export function parseGlobalLimit(raw: string | null | undefined): number {
+  if (raw == null || raw.trim() === '') return DEFAULT_GLOBAL_LIMIT;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 ? n : DEFAULT_GLOBAL_LIMIT;
+}
