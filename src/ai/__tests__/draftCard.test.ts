@@ -64,6 +64,18 @@ describe('draftCard', () => {
     expect(card).toMatchObject({ ...fields, isDraft: false, isStarter: false, screenshots: shots, link, platform: 'facebook' });
   });
 
+  it('resolves to the draft fallback when invoke never resolves (20 s timeout)', async () => {
+    jest.useFakeTimers();
+    try {
+      const invoke = jest.fn(() => new Promise<unknown>(() => {}));
+      const p = draftCard({ screenshots: shots }, { invoke, prepareImages: prepare });
+      await jest.advanceTimersByTimeAsync(20_000);
+      expectFallback(await p);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('sends at most 3 images', async () => {
     const invoke = jest.fn().mockResolvedValue({ error: 'upstream' });
     const many = ['1', '2', '3', '4', '5'];

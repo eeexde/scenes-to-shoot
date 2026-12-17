@@ -85,12 +85,20 @@ Deno.serve(async (req) => {
   const caption = typeof body.caption === 'string' ? body.caption.slice(0, 2000) : '';
   const link = typeof body.link === 'string' ? body.link.slice(0, 500) : '';
 
-  // Daily spend cap (service role bypasses RLS on usage).
+  // Atomic daily caps (per user + global). Fail closed on any DB error.
   const day = new Date().toISOString().slice(0, 10);
-  const { data: row } = await admin.from('usage').select('count').eq('user_id', userId).eq('day', day).maybeSingle();
-  const used = row?.count ?? 0;
-  if (used >= DAILY_LIMIT) return json({ error: 'limit' });
-  await admin.from('usage').upsert({ user_id: userId, day, count: used + 1 });
+  const globalLimit = Number(Deno.env.get('DAILY_GLOBAL_LIMIT') ?? '100') || 100;
+  const { data: allowed, error: quotaErr } = await admin.rpc('consume_draft_quota', {
+    p_user: userId,
+    p_day: day,
+    p_user_limit: DAILY_LIMIT,
+    p_global_limit: globalLimit,
+  });
+  if (quotaErr) {
+    console.error('quota rpc failed', quotaErr.message);
+    return json({ error: 'upstream' }, 500);
+  }
+  if (allowed !== true) return json({ error: 'limit' });
 
   const content: unknown[] = images.map((data) => ({
     type: 'image',
@@ -110,6 +118,7 @@ Deno.serve(async (req) => {
         'anthropic-beta': 'server-side-fallback-2026-07-01',
         'content-type': 'application/json',
       },
+      signal: AbortSignal.timeout(25_000),
       body: JSON.stringify({
         model: MODEL,
         max_tokens: 2000,
@@ -119,14 +128,20 @@ Deno.serve(async (req) => {
         messages: [{ role: 'user', content }],
       }),
     });
-    if (!res.ok) return json({ error: 'upstream' }, 502);
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => '')).slice(0, 500);
+      console.error('anthropic non-OK', res.status, detail);
+      return json({ error: 'upstream' }, 502);
+    }
     const msg = await res.json();
     if (msg.stop_reason === 'refusal' || msg.stop_reason === 'max_tokens') return json({ error: 'upstream' }, 502);
     const text = (msg.content ?? []).find((b: { type: string }) => b.type === 'text')?.text;
     const card = validateDraft(JSON.parse(text));
     if (!card) return json({ error: 'upstream' }, 502);
     return json({ card });
-  } catch {
+  } catch (e) {
+    // Includes timeout/abort and JSON parse failures.
+    console.error('draft failed', e instanceof Error ? e.name + ': ' + e.message : String(e));
     return json({ error: 'upstream' }, 502);
   }
 });

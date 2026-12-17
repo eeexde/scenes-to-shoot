@@ -22,6 +22,15 @@ const defaultDeps: DraftDeps = {
 };
 
 const MAX_IMAGES = 3;
+export const DRAFT_TIMEOUT_MS = 20_000;
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('draft timeout')), ms);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+}
 
 function base(input: DraftInput): ShotCard {
   return {
@@ -48,11 +57,13 @@ function base(input: DraftInput): ShotCard {
 export async function draftCard(input: DraftInput, deps: DraftDeps = defaultDeps): Promise<ShotCard> {
   const card = base(input);
   try {
-    const images = await deps.prepareImages(input.screenshots.slice(0, MAX_IMAGES));
-    const res = (await deps.invoke({ images, caption: input.caption, link: input.link })) as
-      | { card?: unknown; error?: string }
-      | null
-      | undefined;
+    const res = (await withTimeout(
+      (async () => {
+        const images = await deps.prepareImages(input.screenshots.slice(0, MAX_IMAGES));
+        return deps.invoke({ images, caption: input.caption, link: input.link });
+      })(),
+      DRAFT_TIMEOUT_MS,
+    )) as { card?: unknown; error?: string } | null | undefined;
     if (!res || res.error) return card;
     const fields = validateDraft(res.card);
     if (!fields) return card;
