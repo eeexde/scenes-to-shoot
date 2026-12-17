@@ -270,6 +270,31 @@ interface InternalStream {
   resume(): InternalStream;
 }
 
+/** UTF-8 decode that works even when the runtime (Hermes) has no global TextDecoder. */
+export function decodeUtf8(bytes: Uint8Array): string {
+  if (typeof TextDecoder !== 'undefined') return new TextDecoder().decode(bytes);
+  let out = '';
+  for (let i = 0; i < bytes.length; ) {
+    const b = bytes[i];
+    const need = b >= 0xf0 && b < 0xf8 ? 3 : b >= 0xe0 ? 2 : b >= 0xc0 ? 1 : 0;
+    let cp = need === 3 ? b & 0x07 : need === 2 ? b & 0x0f : need === 1 ? b & 0x1f : b;
+    let ok = (b < 0x80 || b >= 0xc0) && b < 0xf8;
+    for (let k = 1; ok && k <= need; k++) {
+      const c = bytes[i + k];
+      if (c === undefined || (c & 0xc0) !== 0x80) ok = false;
+      else cp = (cp << 6) | (c & 0x3f);
+    }
+    if (!ok || cp > 0x10ffff) {
+      out += '\ufffd';
+      i += 1;
+    } else {
+      out += String.fromCodePoint(cp);
+      i += need + 1;
+    }
+  }
+  return out;
+}
+
 /** Archive-wide allowance of real inflated bytes, shared by every bounded read. */
 export interface InflateBudget { left: number }
 
@@ -359,7 +384,7 @@ export async function importBackup(
   if (!dataFile) throw new InvalidBackupError('data.json is missing');
   const budget: InflateBudget = { left: limits.totalBytes };
   const dataBytes = await readEntryBounded(dataFile, limits.dataJsonBytes, budget);
-  const data = parseData(new TextDecoder().decode(dataBytes));
+  const data = parseData(decodeUtf8(dataBytes));
 
   // Files to write after commit: [card id, screenshot names] for applied cards.
   const pending: { cardId: string; names: string[] }[] = [];

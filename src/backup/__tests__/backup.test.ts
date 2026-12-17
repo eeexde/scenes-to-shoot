@@ -11,6 +11,7 @@ import {
   exportBackup,
   importBackup,
   readEntryBounded,
+  decodeUtf8,
   InvalidBackupError,
   UnsupportedBackupError,
   DEFAULT_LIMITS,
@@ -333,6 +334,33 @@ describe('backup', () => {
       } finally {
         spy.mockRestore();
       }
+    });
+  });
+
+  describe('without a global TextDecoder (Hermes)', () => {
+    const saved = globalThis.TextDecoder;
+    beforeEach(() => {
+      // @ts-expect-error simulate a runtime with no TextDecoder
+      delete globalThis.TextDecoder;
+    });
+    afterEach(() => {
+      globalThis.TextDecoder = saved;
+    });
+
+    it('decodes multi-byte UTF-8 and tolerates invalid bytes', () => {
+      const text = 'café ✓ 🎬';
+      expect(decodeUtf8(new Uint8Array(Buffer.from(text, 'utf8')))).toBe(text);
+      expect(decodeUtf8(new Uint8Array([0x61, 0xff, 0xe2, 0x82, 0x62]))).toBe('a\ufffd\ufffd\ufffdb');
+    });
+
+    it('still imports a data.json with non-ASCII text', async () => {
+      const db = await freshDb();
+      const zip = await zipWith({
+        'data.json': goodData({ cards: [card({ title: 'Café ✓ 🎬', screenshots: [] })] }),
+      });
+      const { run } = await importBytes(db, zip);
+      await expect(run()).resolves.toMatchObject({ cards: 1 });
+      expect((await getCard(db, 'c1'))?.title).toBe('Café ✓ 🎬');
     });
   });
 
