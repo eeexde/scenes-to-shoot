@@ -76,3 +76,10 @@
 - [ ] With one slot unshot, the message reads "5 of 6 shots exported" and remaining files keep their slot numbers.
 - [ ] If the recipe has a template link, it opens after export; no temp copies remain in the app cache.
 - [ ] Export works in airplane mode.
+
+## Task 11: backup
+- [ ] Trips tab header "Settings" opens Settings; Export backup opens the share sheet with scenes-backup-YYYYMMDD.zip (save to Drive/Files).
+- [ ] After wiping app data (or on another phone), Import backup with that zip restores cards (with screenshots visible), recipes and trips; message shows the counts.
+- [ ] Importing the same zip twice creates no duplicates.
+- [ ] Importing a non-backup zip shows a readable "Not a valid backup" message and changes nothing.
+- [ ] Export and import work in airplane mode.

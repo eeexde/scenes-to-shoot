@@ -27,6 +27,7 @@ export default function RootLayout() {
         <ShareIntentRedirect />
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         </Stack>
       </ThemeProvider>
     </ShareIntentProvider>
