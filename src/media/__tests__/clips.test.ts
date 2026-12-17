@@ -33,6 +33,7 @@ beforeEach(async () => {
       copies.push({ from, to: name });
       return `file:///docs/clips/${name}`;
     },
+    isInCache: async (uri) => uri.startsWith('file:///cache/'),
     removeFile: async (uri) => {
       removed.push(uri);
     },
@@ -127,5 +128,16 @@ describe('keepClip', () => {
     const [row] = await clipsFor(db, 't1', 'r1');
     expect(row.albumAssetId).toBe('asset-x');
     expect(deps.removed).toEqual([args.uri]);
+  });
+
+  it('deletes a cache source after a successful keep, but never one outside the cache', async () => {
+    await keepClip({ ...args, uri: 'file:///cache/Camera/rec.mp4' }, deps);
+    expect(deps.removed).toEqual(['file:///cache/Camera/rec.mp4']);
+
+    deps.removed.length = 0;
+    await keepClip({ ...args, uri: 'content://media/external/video/42', source: 'gallery' }, deps);
+    await keepClip({ ...args, uri: 'file:///storage/emulated/0/DCIM/clip.mp4', source: 'gallery' }, deps);
+    expect(deps.removed).toEqual([]);
+    expect(deps.log).toHaveBeenCalledWith(expect.stringContaining('outside cache'), expect.anything());
   });
 });

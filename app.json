@@ -15,7 +15,11 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.edrian.scenestoshoot"
+      "package": "com.edrian.scenestoshoot",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -39,14 +43,6 @@
           "androidMultiIntentFilters": [
             "image/*"
           ]
-        }
-      ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Allow Scenes to Shoot to use the camera to record your clips.",
-          "microphonePermission": "Allow Scenes to Shoot to record audio with your clips.",
-          "recordAudioAndroid": true
         }
       ],
       [

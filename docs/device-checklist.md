@@ -34,11 +34,21 @@
 
 ## Task 8: recorder and gallery import
 - [ ] Build a dev client (`npx expo run:android`); from a card opened via a trip slot, tap Record and grant camera + microphone permissions.
-- [ ] Record a 4 s slot: confirm it auto-stops at about 5.5 s (timer-based stop; expo-camera maxDuration is whole seconds) and the countdown ring fills.
+- [ ] Record a 4 s slot: confirm it auto-stops at about 5.5 s (timer-based stop) and the countdown ring fills.
 - [ ] Tap Keep: the clip is stored, the slot becomes done, and the video appears in the "Scenes to Shoot" album in Gallery. Retake discards and records again.
 - [ ] Record a second take for the same slot: the new take is chosen, the first stays stored but unchosen.
 - [ ] Import from gallery (video only): clip is kept with source gallery and appears in the album.
 - [ ] Deny media-library permission: Keep still saves the clip (album copy skipped, warning logged).
 - [ ] Confirm probe returns portrait 1080x1920 (rotation-aware) and fps ~30 for a clip recorded on the S26 Ultra.
-- [ ] Lens: expo-camera cannot select ultra-wide/tele on Android (main lens only). Decide whether to move to react-native-vision-camera.
+- [x] Lens: expo-camera cannot select ultra-wide/tele on Android; superseded by Task 8b (react-native-vision-camera).
 - [ ] Airplane mode: record screen and Keep work offline.
+
+## Task 8b: lens selection (vision-camera)
+- [ ] Dev client rebuild required (`npx expo run:android`): vision-camera + nitro modules are native. Grant camera + microphone.
+- [ ] Record screen preview works (not black), and opens on the lens matching the card (0.6x / 1x / 3x).
+- [ ] Lens toggle shows 0.6x / 1x / 3x and each visibly changes the field of view on the S26 Ultra (real ultra-wide, main, tele); logged `zoom` values look sane (0.6 / 1 / 3).
+- [ ] Record on each lens: audio present, clip plays, probe reports portrait 1080x1920 at ~30 fps.
+- [ ] Auto-stop is ~5.5 s for a 4 s slot (timer-based; recorder maxDuration is only a backstop); manual stop works; tapping stop twice does nothing odd.
+- [ ] Leaving the screen mid-recording discards the take without a crash.
+- [ ] After Keep, a camera take's cache file is deleted; a gallery-imported source is NOT deleted from the gallery.
+

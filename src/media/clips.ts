@@ -20,6 +20,8 @@ export interface ClipDeps {
   now: () => number;
   /** Copies the file to documentDirectory/clips/<name>; returns the new URI. */
   copyToClips: (fromUri: string, name: string) => Promise<string>;
+  /** True when the URI is inside the app cache directory (only such sources are deleted). */
+  isInCache: (uri: string) => Promise<boolean>;
   /** Best-effort delete of a local file. */
   removeFile: (uri: string) => Promise<void>;
   probe: (uri: string) => Promise<ProbeResult>;
@@ -40,6 +42,11 @@ const defaultDeps: ClipDeps = {
     const dest = new File(dir, name);
     new File(fromUri).copy(dest);
     return dest.uri;
+  },
+  async isInCache(uri) {
+    const { Paths } = await import('expo-file-system');
+    const cache = Paths.cache.uri;
+    return uri.startsWith(cache.endsWith('/') ? cache : `${cache}/`);
   },
   async removeFile(uri) {
     const { File } = await import('expo-file-system');
@@ -63,7 +70,7 @@ const defaultDeps: ClipDeps = {
  * Stores a recorded or imported clip. Probes the source, copies it into app storage, inserts the
  * chosen row (atomically unchoosing other takes), then copies to the camera-roll album and records
  * the asset id (an album failure is logged and never loses the clip). The source file is only
- * deleted after the row exists, so a failed Keep can be retried with the same `uri`.
+ * deleted (only when inside the app cache) after the row exists, so a failed Keep can be retried with the same `uri`.
  */
 export async function keepClip(args: KeepClipArgs, deps: ClipDeps = defaultDeps): Promise<Clip> {
   const id = deps.newId();
@@ -88,6 +95,10 @@ export async function keepClip(args: KeepClipArgs, deps: ClipDeps = defaultDeps)
   } catch (e) {
     deps.log('Album copy failed; clip kept in app storage', e);
   }
-  await deps.removeFile(args.uri).catch((err) => deps.log('Cleanup of source file failed', err));
+  if (await deps.isInCache(args.uri)) {
+    await deps.removeFile(args.uri).catch((err) => deps.log('Cleanup of source file failed', err));
+  } else {
+    deps.log('Source outside cache; not deleting', args.uri);
+  }
   return clip;
 }
