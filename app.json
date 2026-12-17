@@ -17,10 +17,6 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.edrian.scenestoshoot"
     },
-    "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
-    },
     "plugins": [
       "expo-router",
       [

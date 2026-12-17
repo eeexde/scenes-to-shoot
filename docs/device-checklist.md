@@ -17,3 +17,11 @@
 - [ ] In-app: open /save, add 1-3 screenshots from the gallery, tap Draft card, edit, Save.
 - [ ] Open /card/<id>/edit for a saved card, change steps (add, reorder, remove), Save, and confirm the changes persist.
 - [ ] Confirm imported screenshots land in documentDirectory/screens as JPEG with long edge <= 1440.
+
+## Task 6: recipes, trips, tabs
+- [ ] Launch app: lands on Trips tab; Trips/Recipes/Cards tabs switch; share-intent still opens /save from another app.
+- [ ] Save a card: returns to tabs and card appears in Cards tab.
+- [ ] Recipes > New recipe > From cards: add cards, reorder with arrows, set lengths, Save; recipe shows "Ns · N shots".
+- [ ] Recipes > New recipe > From CapCut template: link, 3 slots (2,1,3), assign existing/blank cards, Save; blank cards appear as drafts in Cards.
+- [ ] Trips > New trip: name + dates, Save; add/remove recipes; each recipe shows "done/total" badge; works in airplane mode.
+- [ ] Tapping a slot in a trip opens /card/<id>?tripId&slotId (route lands in Task 7).
