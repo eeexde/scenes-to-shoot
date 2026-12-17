@@ -70,3 +70,9 @@
 - [ ] Airplane mode: Make video works offline.
 - [ ] A 24 fps gallery clip shows "Shot N is 24 fps; video may play slightly choppy." before making.
 - [ ] Cache cleanup: after making twice and leaving the screen, no `rough-cut-*.mp4` or picked music copy remains in the app cache (`adb shell run-as com.edrian.scenestoshoot ls cache cache/DocumentPicker`); the album copy is still in Gallery.
+
+## Task 10: export for CapCut
+- [ ] Export a 6-slot recipe from the Make screen: album "Scenes to Shoot – <trip> – <recipe>" appears in the gallery with files named 01_..., 02_..., and CapCut's picker lists the clips in order.
+- [ ] With one slot unshot, the message reads "5 of 6 shots exported" and remaining files keep their slot numbers.
+- [ ] If the recipe has a template link, it opens after export; no temp copies remain in the app cache.
+- [ ] Export works in airplane mode.

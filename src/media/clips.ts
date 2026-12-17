@@ -7,14 +7,14 @@ import { probeVideo, type ProbeResult } from './probe';
 
 export const ALBUM_NAME = 'Scenes to Shoot';
 
-/** Copies a video file into the "Scenes to Shoot" camera-roll album; returns the asset id. */
-export async function saveVideoToAlbum(uri: string): Promise<string> {
+/** Copies a video file into a camera-roll album (default "Scenes to Shoot"); returns the asset id. */
+export async function saveVideoToAlbum(uri: string, albumName: string = ALBUM_NAME): Promise<string> {
   const { Album, Asset, requestPermissionsAsync } = await import('expo-media-library');
   const perm = await requestPermissionsAsync(false, ['video']);
   if (!perm.granted) throw new Error('Media library permission denied');
-  const album = await Album.get(ALBUM_NAME);
+  const album = await Album.get(albumName);
   const asset = await Asset.create(uri, album ?? undefined);
-  if (!album) await Album.create(ALBUM_NAME, [asset]);
+  if (!album) await Album.create(albumName, [asset]);
   return asset.id;
 }
 

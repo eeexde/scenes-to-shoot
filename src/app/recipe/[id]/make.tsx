@@ -7,9 +7,11 @@ import { listCards } from '@/db/cards';
 import { clipsFor } from '@/db/clips';
 import type { Db } from '@/db/db';
 import { getRecipe } from '@/db/recipes';
+import { getTrip } from '@/db/trips';
 import { buildCutPlan, lowFpsSlotIds, maxInPoint, type AudioMode } from '@/domain/cutPlan';
 import { canMakeVideo, progress } from '@/domain/recipe';
 import type { Clip, ShotCard, VideoRecipe } from '@/domain/types';
+import { exportForCapcut } from '@/media/exportCapcut';
 import { createRoughCutSession, type MadeVideo } from '@/media/roughCut';
 import { LoadError } from '@/ui/LoadError';
 import { useLoad } from '@/ui/useLoad';
@@ -20,6 +22,7 @@ interface Loaded {
   recipe: VideoRecipe | undefined;
   cards: ShotCard[];
   clips: Clip[];
+  tripName: string;
 }
 
 export default function MakeVideoScreen() {
@@ -29,6 +32,7 @@ export default function MakeVideoScreen() {
       recipe: await getRecipe(db, id),
       cards: await listCards(db),
       clips: await clipsFor(db, tripId, id),
+      tripName: (await getTrip(db, tripId))?.name ?? 'Trip',
     }),
     [id, tripId],
   );
@@ -37,7 +41,7 @@ export default function MakeVideoScreen() {
   if (error) return <LoadError error={error} onRetry={reload} />;
   if (!data) return <ActivityIndicator style={{ margin: 24 }} />;
   if (!data.recipe) return <Text style={{ margin: 24 }}>Recipe not found.</Text>;
-  return <MakeVideo recipe={data.recipe} cards={data.cards} clips={data.clips} />;
+  return <MakeVideo recipe={data.recipe} cards={data.cards} clips={data.clips} tripName={data.tripName} />;
 }
 
 type Phase =
@@ -46,11 +50,13 @@ type Phase =
   | { kind: 'done'; video: MadeVideo }
   | { kind: 'failed'; message: string };
 
-function MakeVideo({ recipe, cards, clips }: { recipe: VideoRecipe; cards: ShotCard[]; clips: Clip[] }) {
+function MakeVideo({ recipe, cards, clips, tripName }: { recipe: VideoRecipe; cards: ShotCard[]; clips: Clip[]; tripName: string }) {
   const [audio, setAudio] = useState<AudioMode>('original');
   const [music, setMusic] = useState<{ uri: string; name: string }>();
   const [inPoints, setInPoints] = useState<Record<string, number>>({});
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
+  const [exporting, setExporting] = useState(false);
+  const [exportMsg, setExportMsg] = useState<string>();
   // Owns this screen's cache files (renders, music copy); all are removed when the screen closes.
   const [session] = useState(createRoughCutSession);
   useEffect(() => () => void session.cleanup(), [session]);
@@ -77,6 +83,19 @@ function MakeVideo({ recipe, cards, clips }: { recipe: VideoRecipe; cards: ShotC
       setPhase({ kind: 'done', video });
     } catch (e) {
       setPhase({ kind: 'failed', message: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
+  const exportCapcut = async () => {
+    setExporting(true);
+    setExportMsg(undefined);
+    try {
+      const { exported, total } = await exportForCapcut(recipe, clips, tripName, titles);
+      setExportMsg(`${exported} of ${total} shots exported`);
+    } catch (e) {
+      setExportMsg(`Export failed: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -154,6 +173,10 @@ function MakeVideo({ recipe, cards, clips }: { recipe: VideoRecipe; cards: ShotC
         <Text style={styles.makeText}>{missing > 0 ? 'Make anyway' : 'Make video'}</Text>
       </Pressable>
       {!canMakeVideo(recipe, clips) && <Text style={styles.note}>Shoot at least one shot first.</Text>}
+      <Pressable accessibilityRole="button" accessibilityLabel="Export for CapCut" disabled={p.done === 0 || exporting || rendering} onPress={exportCapcut} style={[styles.btn, (p.done === 0 || exporting || rendering) && styles.off]}>
+        <Text>{exporting ? 'Exporting…' : 'Export for CapCut'}</Text>
+      </Pressable>
+      {exportMsg && <Text style={styles.saved}>{exportMsg}</Text>}
 
       {phase.kind === 'rendering' && (
         <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(phase.fraction * 100) }} style={styles.barTrack}>
