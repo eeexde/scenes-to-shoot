@@ -50,3 +50,6 @@ example
 
 # local module build output
 modules/*/android/build/
+
+# local MCP config
+.mcp.json
